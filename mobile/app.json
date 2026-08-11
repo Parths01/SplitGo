@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SplitGo",
+    "slug": "splitgo-mobile",
+    "scheme": "splitgo",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "platforms": ["android", "ios", "web"],
+    "android": {
+      "package": "com.splitgo.mobile"
+    },
+    "ios": {
+      "bundleIdentifier": "com.splitgo.mobile"
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}
