@@ -1,11 +1,9 @@
+import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-type HomeScreenProps = {
-  onOpenAuth: () => void;
-  onOpenChat: () => void;
-};
+export function HomeScreen() {
+  const navigation = useNavigation<any>();
 
-export function HomeScreen({ onOpenAuth, onOpenChat }: HomeScreenProps) {
   return (
     <View style={styles.card}>
       <Text style={styles.eyebrow}>SplitGo mobile</Text>
@@ -16,10 +14,10 @@ export function HomeScreen({ onOpenAuth, onOpenChat }: HomeScreenProps) {
       </Text>
 
       <View style={styles.row}>
-        <Pressable style={styles.primaryButton} onPress={onOpenAuth}>
+        <Pressable style={styles.primaryButton} onPress={() => navigation.navigate('Auth')}>
           <Text style={styles.primaryButtonText}>Start login</Text>
         </Pressable>
-        <Pressable style={styles.secondaryButton} onPress={onOpenChat}>
+        <Pressable style={styles.secondaryButton} onPress={() => navigation.navigate('Chat')}>
           <Text style={styles.secondaryButtonText}>Open chat</Text>
         </Pressable>
       </View>
