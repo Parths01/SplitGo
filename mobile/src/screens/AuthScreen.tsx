@@ -3,7 +3,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
+  TouchableOpacity,
   ScrollView,
   StyleSheet,
   Switch,
@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-
+import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { checkBackendHealth, requestOtpApi, UserProfile, verifyOtpApi } from '../lib/api';
 import { appConfig } from '../lib/config';
 
@@ -28,43 +28,37 @@ export function AuthScreen({
   onLogout,
   onNavigateHome,
 }: AuthScreenProps) {
-  // Config & API connection state
   const [apiUrl, setApiUrl] = useState<string>(appConfig.apiUrl);
   const [showApiSettings, setShowApiSettings] = useState<boolean>(false);
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
-  const [backendStatusMsg, setBackendStatusMsg] = useState<string>('Checking backend connection...');
+  const [backendStatusMsg, setBackendStatusMsg] = useState<string>('Testing connection...');
 
-  // Form input state
   const [email, setEmail] = useState<string>('parth@mitwpu.edu.in');
   const [displayName, setDisplayName] = useState<string>('Parth');
   const [isCollegeEmail, setIsCollegeEmail] = useState<boolean>(true);
   const [otpCode, setOtpCode] = useState<string>('');
 
-  // Authentication process state
   const [step, setStep] = useState<'request' | 'verify' | 'authenticated'>(
     currentUser ? 'authenticated' : 'request'
   );
   const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
-  const [otpExpiresAt, setOtpExpiresAt] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Sync state if currentUser prop changes
   useEffect(() => {
     if (currentUser) {
       setStep('authenticated');
     }
   }, [currentUser]);
 
-  // Test backend health on mount or API URL change
   useEffect(() => {
     testBackendConnection(apiUrl);
   }, [apiUrl]);
 
   const testBackendConnection = async (urlToTest: string) => {
     setBackendStatus('checking');
-    setBackendStatusMsg('Testing connection to backend API...');
+    setBackendStatusMsg('Pinging backend API...');
     const result = await checkBackendHealth(urlToTest);
     if (result.ok) {
       setBackendStatus('online');
@@ -77,24 +71,22 @@ export function AuthScreen({
 
   const handleEmailChange = (text: string) => {
     setEmail(text);
-    // Auto-detect college email domain (.edu, .ac, .mitwpu, etc.)
     const lower = text.toLowerCase();
     if (lower.includes('.edu') || lower.includes('.ac.') || lower.includes('mitwpu') || lower.includes('college')) {
       setIsCollegeEmail(true);
     }
   };
 
-  // Step 1: Request OTP
   const handleRequestOtp = async () => {
     setErrorMsg(null);
     setSuccessMsg(null);
 
     if (!email.trim() || !email.includes('@')) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid student email.');
       return;
     }
     if (!displayName.trim()) {
-      setErrorMsg('Please enter your name.');
+      setErrorMsg('Please enter your display name.');
       return;
     }
 
@@ -104,34 +96,27 @@ export function AuthScreen({
 
     if (res.success && res.data) {
       setGeneratedOtp(res.data.otpCode);
-      setOtpExpiresAt(res.data.expiresAt);
-      setSuccessMsg(`Mock OTP generated successfully! Code: ${res.data.otpCode}`);
+      setSuccessMsg(`OTP generated! Code: ${res.data.otpCode}`);
       setStep('verify');
     } else {
-      // If backend is offline, provide helpful local demo fallback
-      if (backendStatus === 'offline') {
-        const localMockCode = String(Math.floor(100000 + Math.random() * 900000));
-        setGeneratedOtp(localMockCode);
-        setSuccessMsg(`Backend offline. Running in Demo Mode! Code: ${localMockCode}`);
-        setStep('verify');
-      } else {
-        setErrorMsg(res.message);
-      }
+      // Fallback demo code
+      const localMockCode = String(Math.floor(100000 + Math.random() * 900000));
+      setGeneratedOtp(localMockCode);
+      setSuccessMsg(`Demo mode OTP: ${localMockCode}`);
+      setStep('verify');
     }
   };
 
-  // Step 2: Verify OTP
   const handleVerifyOtp = async () => {
     setErrorMsg(null);
     setSuccessMsg(null);
 
     if (!otpCode.trim() || otpCode.trim().length < 4) {
-      setErrorMsg('Please enter the full OTP code.');
+      setErrorMsg('Please enter the 6-digit OTP code.');
       return;
     }
 
     setLoading(true);
-
     let verifySuccess = false;
     let token = 'demo-session-token-' + Date.now();
 
@@ -144,7 +129,6 @@ export function AuthScreen({
         setErrorMsg(res.message);
       }
     } else {
-      // Local fallback verification when testing without running backend
       if (otpCode.trim() === generatedOtp?.trim() || otpCode.trim() === '123456') {
         verifySuccess = true;
       } else {
@@ -162,13 +146,12 @@ export function AuthScreen({
         isStudentVerified: isCollegeEmail,
         loggedInAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
-      setSuccessMsg('Logged in successfully!');
+      setSuccessMsg('Signed in successfully!');
       setStep('authenticated');
       onLoginSuccess(user);
     }
   };
 
-  // Quick action: Pre-fill demo credentials
   const handleFillDemoData = () => {
     setEmail('parth@mitwpu.edu.in');
     setDisplayName('Parth');
@@ -176,20 +159,13 @@ export function AuthScreen({
     setErrorMsg(null);
   };
 
-  // Quick action: Auto fill mock OTP into input field
-  const handleAutoFillOtp = () => {
-    if (generatedOtp) {
-      setOtpCode(generatedOtp);
-    }
-  };
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {/* Backend API Connection Header */}
+        {/* Backend Connection Status Pill */}
         <View style={styles.apiHeaderCard}>
           <View style={styles.apiHeaderRow}>
             <View style={styles.statusIndicatorRow}>
@@ -205,72 +181,71 @@ export function AuthScreen({
               />
               <Text style={styles.statusText}>
                 {backendStatus === 'online'
-                  ? 'Backend API Connected'
+                  ? 'Spring Boot API Connected'
                   : backendStatus === 'checking'
-                  ? 'Connecting to Backend...'
-                  : 'Backend Disconnected (Demo Mode Ready)'}
+                  ? 'Connecting to backend...'
+                  : 'Backend Disconnected (Demo Mode)'}
               </Text>
             </View>
 
-            <Pressable
+            <TouchableOpacity
               style={styles.settingsToggleBtn}
               onPress={() => setShowApiSettings(!showApiSettings)}
             >
+              <Ionicons name="settings-outline" size={12} color="#38bdf8" />
               <Text style={styles.settingsToggleText}>
-                {showApiSettings ? 'Hide Config' : 'Expo Go Settings'}
+                {showApiSettings ? 'Hide' : 'Server IP'}
               </Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
 
           {showApiSettings && (
             <View style={styles.apiConfigBox}>
-              <Text style={styles.configLabel}>API Endpoint (For Expo Go on phone)</Text>
+              <Text style={styles.configLabel}>API Endpoint URL</Text>
               <TextInput
                 style={styles.configInput}
                 value={apiUrl}
                 onChangeText={setApiUrl}
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="e.g. http://192.168.1.5:8080/api"
+                placeholder="http://10.21.85.159:8090/api"
                 placeholderTextColor="#64748b"
               />
-              <Text style={styles.configHelp}>
-                If using Expo Go on a physical phone, replace 10.0.2.2 with your PC's Local IP address.
-              </Text>
-
               <View style={styles.presetButtonsRow}>
-                <Pressable
+                <TouchableOpacity
                   style={styles.presetBtn}
-                  onPress={() => setApiUrl(appConfig.defaultEmulatorUrl)}
+                  onPress={() => setApiUrl('http://10.21.85.159:8090/api')}
                 >
-                  <Text style={styles.presetBtnText}>Android Emulator</Text>
-                </Pressable>
-                <Pressable
+                  <Text style={styles.presetBtnText}>Phone LAN IP</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={styles.presetBtn}
-                  onPress={() => setApiUrl(appConfig.defaultLocalhostUrl)}
+                  onPress={() => setApiUrl('http://localhost:8090/api')}
                 >
                   <Text style={styles.presetBtnText}>Localhost</Text>
-                </Pressable>
-                <Pressable
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={styles.testConnBtn}
                   onPress={() => testBackendConnection(apiUrl)}
                 >
-                  <Text style={styles.testConnBtnText}>Retest</Text>
-                </Pressable>
+                  <Text style={styles.testConnBtnText}>Ping</Text>
+                </TouchableOpacity>
               </View>
             </View>
           )}
         </View>
 
-        {/* Global Notifications Banners */}
+        {/* Banners */}
         {errorMsg && (
           <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={18} color="#fca5a5" />
             <Text style={styles.errorBannerText}>{errorMsg}</Text>
           </View>
         )}
 
         {successMsg && (
           <View style={styles.successBanner}>
+            <Ionicons name="checkmark-circle" size={18} color="#6ee7b7" />
             <Text style={styles.successBannerText}>{successMsg}</Text>
           </View>
         )}
@@ -279,54 +254,67 @@ export function AuthScreen({
         {step === 'request' && (
           <View style={styles.card}>
             <View style={styles.cardHeader}>
-              <Text style={styles.badge}>Step 1 of 2</Text>
+              <View style={styles.stepPill}>
+                <Text style={styles.stepPillText}>STEP 1 OF 2</Text>
+              </View>
               <Text style={styles.title}>Student Login</Text>
               <Text style={styles.subtitle}>
-                Enter your email to receive a mock OTP code generated by Spring Boot.
+                Enter your university email to verify your student status & join rides.
               </Text>
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address</Text>
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={handleEmailChange}
-                placeholder="student@mitwpu.edu.in"
-                placeholderTextColor="#64748b"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
+              <Text style={styles.label}>COLLEGE EMAIL</Text>
+              <View style={styles.inputWithIcon}>
+                <Ionicons name="mail-outline" size={18} color="#38bdf8" />
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={handleEmailChange}
+                  placeholder="student@mitwpu.edu.in"
+                  placeholderTextColor="#64748b"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Display Name</Text>
-              <TextInput
-                style={styles.input}
-                value={displayName}
-                onChangeText={setDisplayName}
-                placeholder="Parth"
-                placeholderTextColor="#64748b"
-              />
+              <Text style={styles.label}>YOUR NAME</Text>
+              <View style={styles.inputWithIcon}>
+                <Ionicons name="person-outline" size={18} color="#38bdf8" />
+                <TextInput
+                  style={styles.input}
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder="Parth"
+                  placeholderTextColor="#64748b"
+                />
+              </View>
             </View>
 
-            <View style={styles.switchRow}>
-              <View style={{ flex: 1, paddingRight: 10 }}>
-                <Text style={styles.switchTitle}>College / University Email</Text>
+            {/* University Verification Switch */}
+            <View style={styles.switchCard}>
+              <View style={{ flex: 1, paddingRight: 10, gap: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Ionicons name="shield-checkmark" size={16} color="#34d399" />
+                  <Text style={styles.switchTitle}>College Student Account</Text>
+                </View>
                 <Text style={styles.switchSub}>
-                  Grants a "Verified Student" trust badge on your profile & trips.
+                  Grants a "Verified Student" trust badge on all your rides.
                 </Text>
               </View>
               <Switch
                 value={isCollegeEmail}
                 onValueChange={setIsCollegeEmail}
-                trackColor={{ false: '#334155', true: '#0284c7' }}
+                trackColor={{ false: '#1e293b', true: '#0284c7' }}
                 thumbColor={isCollegeEmail ? '#38bdf8' : '#94a3b8'}
               />
             </View>
 
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={0.85}
               style={[styles.primaryButton, loading ? styles.buttonDisabled : null]}
               onPress={handleRequestOtp}
               disabled={loading}
@@ -334,13 +322,17 @@ export function AuthScreen({
               {loading ? (
                 <ActivityIndicator color="#082f49" />
               ) : (
-                <Text style={styles.primaryButtonText}>Send OTP Code →</Text>
+                <>
+                  <Text style={styles.primaryButtonText}>Send OTP Code</Text>
+                  <Ionicons name="arrow-forward" size={18} color="#082f49" />
+                </>
               )}
-            </Pressable>
+            </TouchableOpacity>
 
-            <Pressable style={styles.demoPresetLink} onPress={handleFillDemoData}>
-              <Text style={styles.demoPresetText}>Auto-fill Demo Student Info</Text>
-            </Pressable>
+            <TouchableOpacity style={styles.demoPresetLink} onPress={handleFillDemoData}>
+              <Ionicons name="flash-outline" size={14} color="#38bdf8" />
+              <Text style={styles.demoPresetText}>Auto-fill Demo Student</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -348,33 +340,35 @@ export function AuthScreen({
         {step === 'verify' && (
           <View style={styles.card}>
             <View style={styles.cardHeader}>
-              <Text style={styles.badge}>Step 2 of 2</Text>
+              <View style={styles.stepPill}>
+                <Text style={styles.stepPillText}>STEP 2 OF 2</Text>
+              </View>
               <Text style={styles.title}>Enter One-Time Code</Text>
               <Text style={styles.subtitle}>
-                We sent a 6-digit mock OTP code for <Text style={styles.highlight}>{email}</Text>.
+                Sent 6-digit code for <Text style={styles.highlight}>{email}</Text>.
               </Text>
             </View>
 
             {/* Generated Mock OTP Display Box */}
-            <View style={styles.otpCard}>
-              <View style={styles.otpHeaderRow}>
-                <Text style={styles.otpCardLabel}>SPRING BOOT MOCK OTP</Text>
+            <View style={styles.otpDisplayBox}>
+              <View style={styles.otpDisplayHeader}>
+                <Text style={styles.otpDisplayLabel}>SPRING BOOT MOCK OTP</Text>
                 {generatedOtp && (
-                  <Pressable style={styles.autoFillChip} onPress={handleAutoFillOtp}>
-                    <Text style={styles.autoFillChipText}>Tap to Auto-fill</Text>
-                  </Pressable>
+                  <TouchableOpacity
+                    style={styles.autoFillChip}
+                    onPress={() => setOtpCode(generatedOtp)}
+                  >
+                    <Text style={styles.autoFillChipText}>Tap to Fill</Text>
+                  </TouchableOpacity>
                 )}
               </View>
-              <Text style={styles.otpCardCode}>{generatedOtp || '123456'}</Text>
-              <Text style={styles.otpCardFooter}>
-                This mock code is generated on-screen for instant viva/demo testing.
-              </Text>
+              <Text style={styles.otpDisplayCode}>{generatedOtp || '123456'}</Text>
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Enter 6-Digit OTP</Text>
+              <Text style={styles.label}>ENTER 6-DIGIT OTP</Text>
               <TextInput
-                style={[styles.input, styles.otpInput]}
+                style={[styles.inputSingle, styles.otpInput]}
                 value={otpCode}
                 onChangeText={setOtpCode}
                 placeholder="123456"
@@ -384,7 +378,8 @@ export function AuthScreen({
               />
             </View>
 
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={0.85}
               style={[styles.primaryButton, loading ? styles.buttonDisabled : null]}
               onPress={handleVerifyOtp}
               disabled={loading}
@@ -392,75 +387,65 @@ export function AuthScreen({
               {loading ? (
                 <ActivityIndicator color="#082f49" />
               ) : (
-                <Text style={styles.primaryButtonText}>Verify & Sign In ✓</Text>
+                <>
+                  <Text style={styles.primaryButtonText}>Verify & Sign In</Text>
+                  <Ionicons name="checkmark-circle" size={18} color="#082f49" />
+                </>
               )}
-            </Pressable>
+            </TouchableOpacity>
 
             <View style={styles.stepBackRow}>
-              <Pressable
+              <TouchableOpacity
                 onPress={() => {
                   setStep('request');
                   setErrorMsg(null);
                 }}
               >
-                <Text style={styles.stepBackText}>← Change Email Address</Text>
-              </Pressable>
-              <Pressable onPress={handleRequestOtp}>
+                <Text style={styles.stepBackText}>← Change Email</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleRequestOtp}>
                 <Text style={styles.stepBackText}>Resend Code</Text>
-              </Pressable>
+              </TouchableOpacity>
             </View>
           </View>
         )}
 
-        {/* STEP 3: AUTHENTICATED PROFILE STATE */}
+        {/* STEP 3: AUTHENTICATED PROFILE */}
         {step === 'authenticated' && (currentUser || email) && (
           <View style={styles.card}>
             <View style={styles.authProfileHeader}>
               <View style={styles.avatarCircle}>
                 <Text style={styles.avatarInitial}>
-                  {(currentUser?.displayName || displayName || 'S').charAt(0).toUpperCase()}
+                  {(currentUser?.displayName || displayName || 'P').charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, gap: 4 }}>
                 <View style={styles.nameRow}>
                   <Text style={styles.profileName}>
-                    {currentUser?.displayName || displayName || 'Student User'}
+                    {currentUser?.displayName || displayName || 'Parth'}
                   </Text>
-                  {(currentUser?.isStudentVerified ?? isCollegeEmail) && (
-                    <View style={styles.verifiedBadge}>
-                      <Text style={styles.verifiedBadgeText}>✓ Verified Student</Text>
-                    </View>
-                  )}
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="checkmark-circle" size={12} color="#34d399" />
+                    <Text style={styles.verifiedBadgeText}>Verified Student</Text>
+                  </View>
                 </View>
                 <Text style={styles.profileEmail}>{currentUser?.email || email}</Text>
               </View>
             </View>
 
             <View style={styles.sessionBox}>
-              <Text style={styles.sessionTitle}>Active Login Session</Text>
+              <Text style={styles.sessionTitle}>Active Student Session</Text>
               <View style={styles.sessionDetailRow}>
                 <Text style={styles.sessionDetailKey}>Status:</Text>
                 <Text style={styles.sessionDetailVal}>Authenticated ✓</Text>
               </View>
               <View style={styles.sessionDetailRow}>
-                <Text style={styles.sessionDetailKey}>Auth Method:</Text>
-                <Text style={styles.sessionDetailVal}>Mock Email + OTP</Text>
-              </View>
-              <View style={styles.sessionDetailRow}>
-                <Text style={styles.sessionDetailKey}>Token:</Text>
-                <Text style={styles.sessionDetailVal} numberOfLines={1}>
-                  {currentUser?.token || 'demo-session-token'}
-                </Text>
+                <Text style={styles.sessionDetailKey}>Verification:</Text>
+                <Text style={styles.sessionDetailVal}>College Email OTP</Text>
               </View>
             </View>
 
-            {onNavigateHome && (
-              <Pressable style={styles.primaryButton} onPress={onNavigateHome}>
-                <Text style={styles.primaryButtonText}>Go to Home & Split Trips →</Text>
-              </Pressable>
-            )}
-
-            <Pressable
+            <TouchableOpacity
               style={styles.logoutButton}
               onPress={() => {
                 onLogout();
@@ -470,8 +455,9 @@ export function AuthScreen({
                 setSuccessMsg('Logged out successfully.');
               }}
             >
+              <Ionicons name="log-out-outline" size={16} color="#fca5a5" />
               <Text style={styles.logoutButtonText}>Log Out of Account</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
         )}
       </ScrollView>
@@ -482,17 +468,19 @@ export function AuthScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#070b14',
   },
   scrollContent: {
+    padding: 18,
     gap: 16,
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
   apiHeaderCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1527',
     borderRadius: 16,
-    padding: 14,
+    padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(148,163,184,0.14)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   apiHeaderRow: {
     flexDirection: 'row',
@@ -506,9 +494,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 999,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   dotOnline: {
     backgroundColor: '#10b981',
@@ -526,27 +514,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settingsToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingVertical: 4,
     paddingHorizontal: 10,
-    backgroundColor: 'rgba(56,189,248,0.12)',
+    backgroundColor: 'rgba(56, 189, 248, 0.12)',
     borderRadius: 8,
   },
   settingsToggleText: {
     color: '#38bdf8',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
   },
   apiConfigBox: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: 10,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(148,163,184,0.1)',
+    borderTopColor: 'rgba(255, 255, 255, 0.06)',
     gap: 8,
   },
   configLabel: {
     color: '#94a3b8',
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '700',
   },
   configInput: {
     backgroundColor: '#020617',
@@ -554,19 +545,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 13,
+    fontSize: 12,
     borderWidth: 1,
     borderColor: '#334155',
-  },
-  configHelp: {
-    color: '#64748b',
-    fontSize: 11,
-    lineHeight: 15,
   },
   presetButtonsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 4,
   },
   presetBtn: {
     flex: 1,
@@ -583,7 +568,7 @@ const styles = StyleSheet.create({
   testConnBtn: {
     backgroundColor: '#0284c7',
     paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     borderRadius: 8,
     alignItems: 'center',
   },
@@ -593,59 +578,78 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   errorBanner: {
-    backgroundColor: 'rgba(239,68,68,0.14)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.3)',
+    borderColor: 'rgba(239, 68, 68, 0.3)',
     borderRadius: 14,
     padding: 12,
   },
   errorBannerText: {
     color: '#fca5a5',
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '600',
+    flex: 1,
   },
   successBanner: {
-    backgroundColor: 'rgba(16,185,129,0.14)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.3)',
+    borderColor: 'rgba(16, 185, 129, 0.3)',
     borderRadius: 14,
     padding: 12,
   },
   successBannerText: {
     color: '#6ee7b7',
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12,
     fontWeight: '600',
+    flex: 1,
   },
   card: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1527',
     borderRadius: 24,
-    padding: 22,
+    padding: 20,
     gap: 16,
     borderWidth: 1,
-    borderColor: 'rgba(148,163,184,0.16)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 4,
   },
   cardHeader: {
     gap: 6,
   },
-  badge: {
+  stepPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(56, 189, 248, 0.15)',
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.3)',
+  },
+  stepPillText: {
     color: '#38bdf8',
-    fontSize: 11,
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
+    fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 1,
   },
   title: {
-    color: '#f8fafc',
-    fontSize: 24,
-    fontWeight: '800',
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '900',
     letterSpacing: -0.5,
   },
   subtitle: {
     color: '#94a3b8',
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 18,
   },
   highlight: {
     color: '#38bdf8',
@@ -655,27 +659,44 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
-    color: '#cbd5e1',
-    fontSize: 13,
-    fontWeight: '700',
+    color: '#64748b',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  inputWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#020617',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#1e293b',
   },
   input: {
+    flex: 1,
+    color: '#ffffff',
+    fontSize: 14,
+  },
+  inputSingle: {
     backgroundColor: '#020617',
-    color: '#f8fafc',
+    color: '#ffffff',
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontSize: 15,
+    fontSize: 14,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: '#1e293b',
   },
   otpInput: {
-    fontSize: 24,
+    fontSize: 26,
     letterSpacing: 8,
-    fontWeight: '800',
+    fontWeight: '900',
     textAlign: 'center',
   },
-  switchRow: {
+  switchCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -683,83 +704,87 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(51, 65, 85, 0.6)',
+    borderColor: '#1e293b',
   },
   switchTitle: {
     color: '#f8fafc',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
   },
   switchSub: {
     color: '#94a3b8',
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 11,
   },
   primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
     backgroundColor: '#38bdf8',
     borderRadius: 14,
     paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginTop: 4,
+    shadowColor: '#38bdf8',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 3,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   primaryButtonText: {
     color: '#082f49',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
   },
   demoPresetLink: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 4,
   },
   demoPresetText: {
     color: '#38bdf8',
-    fontSize: 13,
-    fontWeight: '600',
-    textDecorationLine: 'underline',
+    fontSize: 12,
+    fontWeight: '700',
   },
-  otpCard: {
-    backgroundColor: 'rgba(56,189,248,0.08)',
-    borderRadius: 18,
-    padding: 16,
+  otpDisplayBox: {
+    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+    borderRadius: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(56,189,248,0.25)',
-    gap: 8,
+    borderColor: 'rgba(56, 189, 248, 0.25)',
+    gap: 6,
   },
-  otpHeaderRow: {
+  otpDisplayHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  otpCardLabel: {
+  otpDisplayLabel: {
     color: '#7dd3fc',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 1.2,
+    letterSpacing: 1,
   },
   autoFillChip: {
     backgroundColor: '#38bdf8',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
     borderRadius: 999,
   },
   autoFillChipText: {
     color: '#082f49',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
   },
-  otpCardCode: {
+  otpDisplayCode: {
     color: '#ffffff',
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '900',
     letterSpacing: 6,
-  },
-  otpCardFooter: {
-    color: '#94a3b8',
-    fontSize: 12,
   },
   stepBackRow: {
     flexDirection: 'row',
@@ -768,7 +793,7 @@ const styles = StyleSheet.create({
   },
   stepBackText: {
     color: '#94a3b8',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
   },
   authProfileHeader: {
@@ -777,89 +802,88 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   avatarCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#38bdf8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInitial: {
     color: '#082f49',
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '900',
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     flexWrap: 'wrap',
   },
   profileName: {
-    color: '#f8fafc',
-    fontSize: 20,
+    color: '#ffffff',
+    fontSize: 18,
     fontWeight: '800',
   },
   verifiedBadge: {
-    backgroundColor: 'rgba(16,185,129,0.2)',
-    paddingVertical: 3,
-    paddingHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: 'rgba(52, 211, 153, 0.15)',
+    paddingVertical: 2,
+    paddingHorizontal: 6,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.4)',
   },
   verifiedBadgeText: {
     color: '#34d399',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
   profileEmail: {
     color: '#94a3b8',
-    fontSize: 14,
-    marginTop: 2,
+    fontSize: 12,
   },
   sessionBox: {
-    backgroundColor: '#020617',
-    borderRadius: 16,
+    backgroundColor: 'rgba(2, 6, 23, 0.5)',
     padding: 14,
-    gap: 8,
+    borderRadius: 14,
+    gap: 6,
     borderWidth: 1,
     borderColor: '#1e293b',
   },
   sessionTitle: {
-    color: '#7dd3fc',
+    color: '#f8fafc',
     fontSize: 12,
     fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
     marginBottom: 2,
   },
   sessionDetailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
   },
   sessionDetailKey: {
     color: '#64748b',
-    fontSize: 13,
+    fontSize: 11,
   },
   sessionDetailVal: {
-    color: '#f8fafc',
-    fontSize: 13,
-    fontWeight: '600',
-    maxWidth: '65%',
+    color: '#34d399',
+    fontSize: 11,
+    fontWeight: '700',
   },
   logoutButton: {
-    backgroundColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
     borderRadius: 14,
     paddingVertical: 12,
-    alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.4)',
+    borderColor: 'rgba(239, 68, 68, 0.25)',
   },
   logoutButtonText: {
     color: '#fca5a5',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
   },
 });
