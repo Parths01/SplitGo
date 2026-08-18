@@ -1,7 +1,7 @@
 export const appConfig = {
-  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api',
-  defaultEmulatorUrl: 'http://10.0.2.2:8080/api',
-  defaultLocalhostUrl: 'http://localhost:8080/api',
+  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8090/api',
+  defaultEmulatorUrl: 'http://10.0.2.2:8090/api',
+  defaultLocalhostUrl: 'http://localhost:8090/api',
   firebase: {
     apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? '',
     authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',
