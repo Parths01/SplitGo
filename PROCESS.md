@@ -56,10 +56,14 @@ Run these steps once when setting up the project for the first time:
 [ ] Clone the repository
 [ ] Copy .env.example → .env
 [ ] Copy mobile/.env.example → mobile/.env
-[ ] Create the splitgo PostgreSQL database and user
+[ ] Create the splitgo PostgreSQL database and user (password: root)
 [ ] Run: cd mobile && npm install
 [ ] Run: cd backend && mvn dependency:resolve
+[ ] Verify: run .\start.ps1 from the project root to launch everything
 ```
+
+> **Note:** `mvn spring-boot:run` works without setting any env vars.
+> The correct defaults (password `root`, port `8090`) are already baked into `application.yml`.
 
 ### 2.2 Environment Variables
 
@@ -339,18 +343,31 @@ curl http://localhost:8090/api/trips/1/status
 
 ### 5.4 Building and Running
 
+**Option A — One-click (Recommended):**
+```powershell
+# From the project root — kills busy ports, starts backend + Expo
+.\start.ps1
+
+# To stop everything
+.\stop.ps1
+```
+
+**Option B — Manual:**
 ```bash
-# Development (hot-reload via spring-boot:run)
+# Development — no env vars needed, defaults work out of the box
 cd backend
 mvn spring-boot:run
 
 # Production JAR build
 mvn clean package -DskipTests
 java -jar target/splitgo-backend-0.0.1-SNAPSHOT.jar
-
-# Override port at runtime
-java -DSERVER_PORT=8090 -jar target/splitgo-backend-0.0.1-SNAPSHOT.jar
 ```
+
+> ✅ **application.yml now has correct defaults hardcoded:**
+> - `SPRING_DATASOURCE_PASSWORD` defaults to `root`
+> - `SERVER_PORT` defaults to `8090`
+> 
+> This means plain `mvn spring-boot:run` works with no extra flags or env exports.
 
 ### 5.5 OTP Service Design
 
@@ -623,11 +640,11 @@ java -jar target/splitgo-backend-0.0.1-SNAPSHOT.jar --debug
 ### 9.2 Common Backend Errors
 
 | Error | Cause | Fix |
-|---|---|---|
-| `Port 8080 was already in use` | Another process on port 8080 | Set `SERVER_PORT=8090` in `.env` |
-| `password authentication failed for user "splitgo"` | Wrong DB password | Reset: `ALTER USER splitgo WITH PASSWORD 'root';` |
-| `Connection to server failed` | PostgreSQL not running | Start the service: `net start postgresql-x64-17` (Windows) |
-| `Flyway migration failed` | Edited an applied migration | Never edit V1/V2 files — create V3 instead |
+|---|---|
+| `Port 8090 was already in use` | Old backend process still running | Run `.\stop.ps1` or `Stop-Process -Id <PID> -Force` |
+| `password authentication failed for user "splitgo"` | DB user password mismatch | Reset: `ALTER USER splitgo WITH PASSWORD 'root';` |
+| `Connection to server failed` | PostgreSQL not running | Start: `net start postgresql-x64-17` (Windows) |
+| `Flyway migration failed` | Edited an applied migration | Never edit V1/V2 — create a new V3 file instead |
 
 ### 9.3 Mobile / Expo Debug
 
@@ -718,8 +735,11 @@ eas build --platform android --profile production
 - [x] Set up base directory structure (`backend/`, `mobile/`)
 - [x] Create `docker-compose.yml` for local PostgreSQL
 - [x] Create environment variable templates (`.env.example`)
-- [x] Write initial `README.md` with project specifications
-- [x] Write `PROCESS.md` development guide
+- [x] Write `README.md` — full project documentation
+- [x] Write `PROCESS.md` — development process guide
+- [x] Write `name.txt` — plain-English app guide for non-technical readers
+- [x] Create `start.ps1` — one-click smart startup script (kills ports, starts all services)
+- [x] Create `stop.ps1` — one-click stop script (kills all SplitGo ports)
 
 ### Phase 2 — Backend Development ✅ COMPLETE
 
@@ -772,12 +792,16 @@ eas build --platform android --profile production
 - [x] Loading states and error handling for all API calls
 - [x] Demo Mode fallback when backend is offline
 - [x] Backend-offline indicator in Auth screen
-- [ ] Test full end-to-end flow: User A posts → User B joins → Chat → Complete
 - [x] Fix package version mismatches (`expo`, `react-native-screens`, `react-native-safe-area-context`)
-- [x] Fix port conflict (backend moved from 8080 → 8090)
-- [x] Update `.env` and `config.ts` to use port 8090
+- [x] Fix port conflict — backend moved to port 8090 (8080 occupied by PEM HTTPD)
+- [x] Fix `application.yml` default password (`splitgo` → `root`) so `mvn spring-boot:run` works directly
+- [x] Fix `application.yml` default port (`8080` → `8090`) to match environment
+- [x] Update `.env`, `mobile/.env`, and `config.ts` to use port 8090
+- [x] Create `start.ps1` — smart startup with automatic port cleanup
+- [x] Create `stop.ps1` — one-command service shutdown
+- [x] Finalize `README.md`, `PROCESS.md`, and `name.txt`
+- [ ] Test full end-to-end flow: User A posts → User B joins → Chat → Complete
 - [ ] Final viva/demo rehearsal
-- [x] Finalize `README.md` and `PROCESS.md`
 
 ---
 

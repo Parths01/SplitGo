@@ -287,25 +287,46 @@ fare_data
 
 ## 8. Running the Project
 
-You need **three terminals** — one for each service.
+### ⚡ Option A — One-Click Smart Script (Recommended)
 
-### Terminal 1 — Start PostgreSQL
+Run this once from the project root. It automatically:
+- Kills any process already using ports `8090` or `8081`
+- Verifies PostgreSQL is running
+- Starts the Spring Boot backend in a new window
+- Waits for the backend to be healthy
+- Starts Expo in a new window
 
-**Local install:** PostgreSQL starts automatically as a system service (no action needed).
+```powershell
+# From the SplitGo root folder in PowerShell
+.\start.ps1
+```
+
+To stop everything:
+```powershell
+.\stop.ps1
+```
+
+---
+
+### 🔧 Option B — Manual (Three Terminals)
+
+#### Terminal 1 — PostgreSQL
+
+**Local install:** PostgreSQL starts automatically as a Windows service — no action needed.
 
 **Docker:**
 ```bash
 docker compose up -d
 ```
 
----
-
-### Terminal 2 — Start the Spring Boot Backend
+#### Terminal 2 — Spring Boot Backend
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
+
+> 💡 `mvn spring-boot:run` now works **without any extra env vars** — the correct DB password (`root`) and port (`8090`) are baked into `application.yml` as defaults.
 
 Or run the pre-built JAR:
 ```bash
@@ -321,14 +342,12 @@ Started SplitGoApplication in ~10s
 ```
 
 Verify it's running:
-```bash
-curl http://localhost:8090/api/health
-# → {"status":"UP","service":"splitgo-backend","timestamp":"..."}
+```powershell
+Invoke-RestMethod http://localhost:8090/api/health
+# → status: UP  service: splitgo-backend
 ```
 
----
-
-### Terminal 3 — Start the Expo Mobile App
+#### Terminal 3 — Expo Mobile App
 
 ```bash
 cd mobile
@@ -509,6 +528,9 @@ SplitGo/
 ├── docker-compose.yml            # PostgreSQL container definition
 ├── README.md                     # This file
 ├── PROCESS.md                    # Development process & workflow guide
+├── name.txt                      # Plain-English guide for non-technical readers
+├── start.ps1                     # ✅ One-click startup — kills busy ports, starts all services
+├── stop.ps1                      # ✅ One-click stop — kills all SplitGo ports
 │
 ├── backend/                      # Spring Boot API (Java 25)
 │   ├── pom.xml                   # Maven build config & dependencies
@@ -643,18 +665,23 @@ curl -X POST http://localhost:8090/api/auth/verify-otp \
 ### Backend won't start — Port already in use
 
 ```
-Web server failed to start. Port 8080 was already in use.
+Web server failed to start. Port 8090 was already in use.
 ```
 
-**Fix:** Change `SERVER_PORT` in `.env` to an available port (e.g., `8090`) and update `EXPO_PUBLIC_API_URL` in `mobile/.env` to match.
-
-```env
-SERVER_PORT=8090
+**Fix (quickest):** Run `stop.ps1` first — it kills all processes on SplitGo ports automatically:
+```powershell
+.\stop.ps1
 ```
 
-```bash
-java -DSERVER_PORT=8090 -jar target/splitgo-backend-0.0.1-SNAPSHOT.jar
+**Fix (manual):** Find and kill whatever is using port 8090:
+```powershell
+# Find the PID using port 8090
+netstat -ano | Select-String ":8090"
+# Kill it (replace 1234 with the actual PID)
+Stop-Process -Id 1234 -Force
 ```
+
+**Fix (change port):** If the port is permanently occupied (e.g., by a system service), change `SERVER_PORT` in both `.env` and `application.yml`, then also update `EXPO_PUBLIC_API_URL` in `mobile/.env`.
 
 ---
 

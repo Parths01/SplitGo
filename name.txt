@@ -1,0 +1,493 @@
+================================================================================
+                         SPLITGO — PLAIN ENGLISH GUIDE
+              Everything you need to know, no tech knowledge required
+================================================================================
+
+Written by: Parth
+Project:    SplitGo Mini Project — MCA Sem 3, MIT World Peace University
+Date:       August 2026
+
+================================================================================
+PART 1 — WHAT IS SPLITGO?
+================================================================================
+
+SplitGo is a mobile app (an app you use on your phone) that helps students
+save money on travel by finding other students going to the same place at the
+same time — so they can share a cab or auto and split the cost.
+
+Think of it like this:
+  You need to go from college to Pune station.
+  The cab costs ₹200.
+  Alone, you pay ₹200.
+  With 3 friends going the same way, you each pay only ₹50.
+
+SplitGo makes it easy to find those friends — even if you don't know them yet.
+
+--------------------------------------------------------------------------------
+THE CORE IDEA IN ONE LINE:
+  "Post your trip. Find co-travelers. Split the fare. Save money."
+--------------------------------------------------------------------------------
+
+================================================================================
+PART 2 — THE PROBLEM SPLITGO SOLVES
+================================================================================
+
+Students face these problems every day:
+  - Cabs and autos are expensive when you travel alone.
+  - You don't know who else is going the same way at the same time.
+  - Asking strangers for their phone number to coordinate feels unsafe.
+  - There is no organised way to find co-travellers on a college campus.
+
+SplitGo fixes all of this:
+  - You post where you're going and when.
+  - Other students going the same way can see your trip and join.
+  - You chat safely inside the app — no phone number sharing needed.
+  - The app calculates exactly how much each person owes.
+
+================================================================================
+PART 3 — HOW THE APP WORKS (STEP BY STEP)
+================================================================================
+
+STEP 1 — SIGN UP / LOG IN
+  You open the app and enter your email address and your name.
+  The app sends you a 6-digit secret code (called an OTP).
+  You type in that code to prove it's really your email.
+  Done — you're logged in! No password to remember.
+
+  BONUS: If your email ends with .edu, .ac.in, or contains "mitwpu",
+  the app detects it as a college email and gives you a
+  "✓ Verified Student" badge on your profile.
+  This badge tells other students you're genuinely a student,
+  which makes you more trustworthy.
+
+STEP 2 — POST A TRIP
+  You're planning to travel somewhere?
+  Open the "Post" tab and fill in a short form:
+    - Where are you starting from?   (e.g., MIT WPU Campus)
+    - Where are you going?           (e.g., Pune Railway Station)
+    - What date?                     (e.g., 20 August 2026)
+    - What time?                     (e.g., 10:00 AM)
+    - What type of vehicle?          (e.g., cab / auto / bus)
+    - How many seats do you need?    (e.g., 3)
+  Press "Post Trip" and your trip is now visible to all other students.
+
+STEP 3 — BROWSE TRIPS
+  Not posting a trip but want to join one?
+  Open the "Browse" tab.
+  You'll see a list of all trips posted by other students.
+  Each card shows the route, date, time, and vehicle type.
+  Find one that matches your plan and tap "Join".
+
+STEP 4 — CHAT IN THE APP
+  Once you join a trip, you can open the "Chat" tab to talk with
+  the other people in the group.
+  You can:
+    - Confirm the pickup point
+    - Share your location description
+    - Decide which cab app to use
+    - Coordinate arrival time
+  You never need to share your phone number. Everything stays inside SplitGo.
+
+STEP 5 — SPLIT THE FARE
+  After the trip, one person records how much the total fare was.
+  The app automatically divides the total by the number of people.
+  Everyone can see exactly how much they owe.
+  Simple, fair, and no arguments.
+
+STEP 6 — TRIP STATUS UPDATES
+  A trip can be in one of three states:
+    OPEN      → Still accepting people who want to join
+    FULL      → No more seats available
+    COMPLETED → The trip is done
+
+================================================================================
+PART 4 — THE SCREENS / PAGES OF THE APP
+================================================================================
+
+The app has a HEADER at the top and TABS at the bottom.
+The header shows the SplitGo logo and your name (once logged in).
+The tabs let you switch between the main sections of the app.
+
+────────────────────────────────────────────────────────────────────────────────
+PAGE 1 — AUTH SCREEN (Login Page)
+────────────────────────────────────────────────────────────────────────────────
+
+This is the FIRST page you see when you open the app.
+It handles signing in and signing out.
+
+It has THREE stages:
+
+  STAGE 1 — REQUEST OTP (Enter your details)
+  ┌─────────────────────────────────────────────────────┐
+  │  STEP 1 OF 2                                        │
+  │  Student Login                                      │
+  │                                                     │
+  │  Enter your email to receive a code.                │
+  │                                                     │
+  │  [ Email Address field ]                            │
+  │  [ Display Name field  ]                            │
+  │                                                     │
+  │  [ Toggle: College / University Email ]             │
+  │    (Turn ON if it's a .edu or college email)        │
+  │                                                     │
+  │  [ Send OTP Code → ]  ← Big button                 │
+  │                                                     │
+  │  Auto-fill Demo Student Info  ← shortcut link       │
+  └─────────────────────────────────────────────────────┘
+
+  STAGE 2 — VERIFY OTP (Enter the 6-digit code)
+  ┌─────────────────────────────────────────────────────┐
+  │  STEP 2 OF 2                                        │
+  │  Enter One-Time Code                                │
+  │                                                     │
+  │  ┌── SPRING BOOT MOCK OTP ──────────────────────┐  │
+  │  │   8 5 2 0 7 7          [Tap to Auto-fill]    │  │
+  │  │   This code is for demo/testing              │  │
+  │  └─────────────────────────────────────────────-┘  │
+  │                                                     │
+  │  [ Enter 6-Digit OTP ]  ← big number input field   │
+  │                                                     │
+  │  [ Verify & Sign In ✓ ]  ← Big button              │
+  │                                                     │
+  │  ← Change Email          Resend Code →             │
+  └─────────────────────────────────────────────────────┘
+
+  STAGE 3 — AUTHENTICATED (Your profile, once logged in)
+  ┌─────────────────────────────────────────────────────┐
+  │  [P]  Parth  ✓ Verified Student                     │
+  │       parth@mitwpu.edu.in                           │
+  │                                                     │
+  │  ┌── Active Login Session ────────────────────────┐ │
+  │  │  Status:       Authenticated ✓                │ │
+  │  │  Auth Method:  Mock Email + OTP               │ │
+  │  │  Token:        demo-session-token-...         │ │
+  │  └──────────────────────────────────────────────-┘ │
+  │                                                     │
+  │  [ Go to Home & Split Trips → ]                     │
+  │                                                     │
+  │  [ Log Out of Account ]  ← outlined danger button   │
+  └─────────────────────────────────────────────────────┘
+
+  ALSO — at the TOP of the Auth Screen:
+  ┌─────────────────────────────────────────────────────┐
+  │  ● Backend API Connected         [Expo Go Settings] │
+  └─────────────────────────────────────────────────────┘
+  This small bar shows whether the server (the backend computer system)
+  is reachable:
+    Green dot  = Server is online, app is fully working
+    Yellow dot = Checking connection right now
+    Red dot    = Server is offline, but Demo Mode is ready
+                 (you can still use the app without a server)
+
+  The [Expo Go Settings] button lets you change the server address.
+  (Only needed for technical testing — normal users ignore this.)
+
+────────────────────────────────────────────────────────────────────────────────
+PAGE 2 — HOME SCREEN (Welcome Page)
+────────────────────────────────────────────────────────────────────────────────
+
+This is the LANDING page after login. It gives a quick welcome message
+and two shortcut buttons.
+
+  ┌─────────────────────────────────────────────────────┐
+  │  SPLITGO MOBILE                                     │
+  │                                                     │
+  │  Split trips, track expenses, and chat live.        │
+  │                                                     │
+  │  Expo keeps the setup lightweight while the         │
+  │  Spring Boot backend handles login, database,       │
+  │  and the API layer.                                 │
+  │                                                     │
+  │  [ Start login ]    [ Open chat ]                   │
+  └─────────────────────────────────────────────────────┘
+
+  "Start login" → Takes you back to the Auth/Login page.
+  "Open chat"   → Takes you directly to the Chat page.
+
+────────────────────────────────────────────────────────────────────────────────
+PAGE 3 — BROWSE TRIPS SCREEN (Find a Trip to Join)
+────────────────────────────────────────────────────────────────────────────────
+
+This page shows ALL trips posted by all students.
+Think of it like a notice board in the college corridor.
+
+  ┌─────────────────────────────────────────────────────┐
+  │  Browse Trips                                       │
+  │                                                     │
+  │  ┌─────────────────────────────────────────────┐   │
+  │  │  Pune to Mumbai Weekend Trip                │   │
+  │  │  MIT WPU → Pune Station                     │   │
+  │  │  25 August 2026 at 08:00                    │   │
+  │  │  [ Join (cab) ]   ← button                  │   │
+  │  └─────────────────────────────────────────────┘   │
+  │                                                     │
+  │  ┌─────────────────────────────────────────────┐   │
+  │  │  Daily Commute to College                   │   │
+  │  │  Kothrud → MIT WPU                          │   │
+  │  │  19 August 2026 at 09:30                    │   │
+  │  │  [ Join (auto) ]  ← button                  │   │
+  │  └─────────────────────────────────────────────┘   │
+  │                                                     │
+  │  (more trip cards below...)                         │
+  └─────────────────────────────────────────────────────┘
+
+  Each TRIP CARD shows:
+    - Trip name / title
+    - Starting point → Destination
+    - Date and Time
+    - A "Join" button with the vehicle type in brackets
+
+  When you tap JOIN, you become a participant of that trip.
+  After joining, you can use the chat to coordinate with the trip poster.
+
+  If no trips are posted yet, the list is empty.
+  In that case, go to the Post tab and create the first trip!
+
+────────────────────────────────────────────────────────────────────────────────
+PAGE 4 — POST TRIP SCREEN (Create a New Trip)
+────────────────────────────────────────────────────────────────────────────────
+
+This page is for students who want to organise a shared trip.
+Fill in the form and press "Post Trip" — your trip is immediately visible
+to all other students in the Browse tab.
+
+  ┌─────────────────────────────────────────────────────┐
+  │  Post a Trip                                        │
+  │                                                     │
+  │  [ Trip Title            ]  e.g. "Going to Station" │
+  │  [ Source / From         ]  e.g. "MIT WPU Campus"  │
+  │  [ Destination / To      ]  e.g. "Pune Station"    │
+  │  [ Travel Date (YYYY-MM-DD) ]  e.g. "2026-08-25"  │
+  │  [ Travel Time (HH:MM)   ]  e.g. "08:00"          │
+  │  [ Trip Type             ]  e.g. "cab" or "auto"   │
+  │  [ Seats Needed          ]  e.g. "3"               │
+  │                                                     │
+  │  [ Post Trip ]  ← Big blue button                  │
+  └─────────────────────────────────────────────────────┘
+
+  All fields are required except the description.
+  After posting, the app shows a success message and goes back.
+  Your trip now appears in the Browse page for others to see.
+
+────────────────────────────────────────────────────────────────────────────────
+PAGE 5 — CHAT SCREEN (Talk with Trip Members)
+────────────────────────────────────────────────────────────────────────────────
+
+This page is a simple messaging room for the trip group.
+It works like WhatsApp, but only for people in the same trip.
+
+  ┌─────────────────────────────────────────────────────┐
+  │  Trip Chat                                          │
+  │  Connected to Firebase Realtime Database.           │
+  │  (or "Using mock chat" if Firebase is not set up)  │
+  │                                                     │
+  │                      ┌──────────────────────────┐  │
+  │                      │  Aman                    │  │  ← other person
+  │                      │  I covered the cab fare. │  │
+  │                      │  Add it to the trip.     │  │
+  │                      └──────────────────────────┘  │
+  │  ┌──────────────────────────┐                       │
+  │  │  You                    │                        │  ← your message
+  │  │  Done. Split it across  │                        │
+  │  │  all four of us.        │                        │
+  │  └──────────────────────────┘                       │
+  │                                                     │
+  │  ┌──────────────────────────┐  [ Send ]             │
+  │  │  Type a message...       │                       │
+  │  └──────────────────────────┘                       │
+  └─────────────────────────────────────────────────────┘
+
+  HOW IT WORKS:
+    - Messages from OTHER people appear on the LEFT side.
+    - YOUR messages appear on the RIGHT side.
+    - Messages update live (in real time) — like WhatsApp.
+    - If Firebase (the real-time messaging system) is not configured,
+      the chat works in "mock mode" — you can still type and see messages
+      locally, but they are not sent to other devices.
+
+================================================================================
+PART 5 — THE TOP HEADER (Always Visible)
+================================================================================
+
+At the very top of every page, you always see:
+
+  ┌─────────────────────────────────────────────────────┐
+  │  SPLITGO                          [ Parth ● ]       │
+  │  Ride sharing & fare splitting                      │
+  └─────────────────────────────────────────────────────┘
+
+  Left side:  "SPLITGO" in sky-blue uppercase letters (the logo/brand)
+  Right side: Your name in a small pill/badge with a green dot.
+              The green dot means you are logged in.
+              If you are NOT logged in, it shows "Not Signed In".
+
+================================================================================
+PART 6 — THE BOTTOM NAVIGATION TABS (Always Visible)
+================================================================================
+
+At the very bottom, there are 4 tab buttons to switch pages:
+
+  [ Home ]   [ Browse ]   [ Post ]   [ Chat ]
+
+  Home   → The welcome screen (Page 2)
+  Browse → See all available trips (Page 3)
+  Post   → Create a new trip (Page 4)
+  Chat   → Group messaging (Page 5)
+
+  The Auth/Login screen appears BEFORE the tabs — you see tabs only after
+  you log in successfully.
+
+================================================================================
+PART 7 — WHAT HAPPENS BEHIND THE SCENES
+================================================================================
+
+You don't need to understand this to use the app, but here's a simple
+explanation of the "invisible" parts:
+
+  YOUR PHONE (the App)
+  └── When you do something (like press "Send OTP"), the app sends a message
+      to the server asking it to do that task.
+
+  THE SERVER (Spring Boot Backend — running on a computer)
+  └── The server receives the request, does the work (like generating an OTP),
+      stores data in the database, and sends back an answer to your phone.
+
+  THE DATABASE (PostgreSQL)
+  └── This is like a very organised spreadsheet stored on a computer.
+      It remembers all users, trips, participants, and fare amounts permanently.
+      Even if the app is closed and reopened, your trips are still there.
+
+  FIREBASE (for Chat messages)
+  └── Firebase is Google's real-time messaging system.
+      When you send a chat message, it goes to Firebase instantly,
+      and everyone else in the group sees it immediately.
+      Without Firebase configured, the chat works in local "mock" mode.
+
+  THE OTP (One-Time Password)
+  └── OTP is a 6-digit code that proves you own the email address.
+      It expires after 10 minutes. Once used, it cannot be used again.
+      For this demo app, the code is shown directly on the screen
+      (in a real app, it would be emailed to you).
+
+================================================================================
+PART 8 — WHO USES SPLITGO AND HOW?
+================================================================================
+
+SCENARIO 1 — The Daily Commuter
+  Meera takes a cab from Kothrud to college every day.
+  She opens SplitGo, posts her morning commute trip.
+  Raj, who lives nearby, sees her trip and joins.
+  They share the cab. ₹160 becomes ₹80 each.
+
+SCENARIO 2 — The Long-Distance Traveler
+  Ankit is going from Pune to Mumbai for a weekend.
+  He posts his trip on SplitGo.
+  Three other students from his college are going the same day.
+  They book one cab together. ₹800 split 4 ways = ₹200 each.
+
+SCENARIO 3 — No Backend / Demo Mode
+  A teacher wants to see a demo of the app but the server is not running.
+  The app shows a red dot: "Backend Disconnected — Demo Mode Ready".
+  The teacher can still go through the entire login flow.
+  A local OTP code appears on screen.
+  Typing "123456" also works as a shortcut login code in demo mode.
+  All screens are visible and functional for the demonstration.
+
+================================================================================
+PART 9 — IMPORTANT THINGS TO KNOW
+================================================================================
+
+  ✓  NO PHONE NUMBER NEEDED — You only need an email address.
+
+  ✓  YOUR PRIVACY IS PROTECTED — You chat inside the app only.
+     No personal contact details are ever shared with strangers.
+
+  ✓  THE OTP IS FOR DEMO — In this demo version, the OTP code is shown
+     right on the screen. In a real production app, it would be sent
+     to your email inbox.
+
+  ✓  THE VERIFIED BADGE — If your email contains ".edu", ".ac.in",
+     or "mitwpu", the app automatically gives you a "✓ Verified Student"
+     badge. This helps other students trust you.
+
+  ✓  DEMO MODE ALWAYS WORKS — Even without internet or a server,
+     the app can be demonstrated fully. Use OTP "123456" to log in
+     when the server is offline.
+
+  ✓  TRIPS ARE STORED IN THE DATABASE — Posted trips survive app restarts.
+     They are stored permanently until the trip is completed.
+
+================================================================================
+PART 10 — QUICK SUMMARY OF EVERY SCREEN
+================================================================================
+
+  ┌──────────────────────┬───────────────────────────────────────────────────┐
+  │  Screen Name         │  What It Does (Simple)                           │
+  ├──────────────────────┼───────────────────────────────────────────────────┤
+  │  Auth Screen         │  Log in using your email and a secret code (OTP) │
+  │  Home Screen         │  Welcome page with shortcuts to Login and Chat    │
+  │  Browse Trips Screen │  See all trips posted by students; tap to join   │
+  │  Post Trip Screen    │  Fill a form to create and publish your trip      │
+  │  Chat Screen         │  Real-time messaging with your trip group         │
+  ├──────────────────────┼───────────────────────────────────────────────────┤
+  │  Top Header          │  Shows app name + your logged-in status           │
+  │  Bottom Tabs         │  Switch between Home / Browse / Post / Chat       │
+  └──────────────────────┴───────────────────────────────────────────────────┘
+
+================================================================================
+PART 11 — GLOSSARY (SIMPLE DEFINITIONS)
+================================================================================
+
+  OTP (One-Time Password)
+      A 6-digit secret code sent to your email. You use it once to log in.
+      After use, it becomes invalid.
+
+  Backend / Server
+      A computer program running in the background that stores your data,
+      handles logins, and manages trip information. Like the brain of the app.
+
+  Database
+      A permanent storage system — like a very organised Excel sheet — that
+      remembers all users, trips, messages, and fare data.
+
+  Firebase
+      Google's service that makes chat messages appear instantly on all
+      devices without refreshing the page.
+
+  Demo Mode
+      A special state where the app works without needing the server.
+      Good for presentations and demonstrations.
+
+  Verified Student Badge (✓)
+      A small tick badge on your profile that appears when you use a
+      recognised college email address. It makes you look trustworthy.
+
+  Fare Split
+      Dividing the total travel cost equally among all passengers.
+      e.g., ₹400 fare ÷ 4 people = ₹100 per person.
+
+  Trip Status
+      Open     = People can still join
+      Full     = No more seats available
+      Completed = The trip already happened
+
+  Expo Go
+      A free app on Android that lets you run SplitGo on your phone
+      without installing a separate app from the Play Store.
+
+  React Native
+      The technology used to build the mobile app. It lets one codebase
+      work on both Android and iPhone.
+
+  Spring Boot
+      The technology used to build the server (backend). It is written
+      in Java — a programming language commonly used in large companies.
+
+  PostgreSQL
+      The database system used to store all app data permanently.
+
+================================================================================
+                              END OF DOCUMENT
+================================================================================
+  SplitGo — MIT World Peace University — MCA Sem 3 Mini Project — Parth
+================================================================================
