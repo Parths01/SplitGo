@@ -11,8 +11,10 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons, MaterialCommunityIcons, Feather, FontAwesome5 } from '@expo/vector-icons';
-import { fetchTrips, joinTrip, Trip, UserProfile } from '../lib/api';
+import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { Trip, UserProfile } from '../lib/api';
+import { useTrips } from '../lib/TripsContext';
+import { useTheme } from '../lib/ThemeContext';
 
 interface BrowseTripsScreenProps {
   currentUser?: UserProfile | null;
@@ -20,43 +22,40 @@ interface BrowseTripsScreenProps {
 
 export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
   const navigation = useNavigation<any>();
-  const [trips, setTrips] = useState<Trip[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { trips, joinTripById, isJoined, refreshTrips } = useTrips();
+  const { colors } = useTheme();
+
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
-  const [joinedTripIds, setJoinedTripIds] = useState<number[]>([]);
 
-  useEffect(() => {
-    loadTrips();
-  }, []);
-
-  const loadTrips = async () => {
-    try {
-      const data = await fetchTrips();
-      setTrips(data);
-    } catch (err) {
-      console.error('Failed to load trips:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    loadTrips();
+    await refreshTrips();
+    setRefreshing(false);
   };
 
   const handleJoin = async (trip: Trip) => {
     if (!trip.id) return;
     try {
-      await joinTrip(trip.id, 1);
-      setJoinedTripIds((prev) => [...prev, trip.id!]);
-      Alert.alert('🎉 Joined Ride!', `You have joined "${trip.title}". You can coordinate pickup in the Chat tab.`, [
-        { text: 'Open Chat', onPress: () => navigation.navigate('Chat', { tripId: String(trip.id), currentUser }) },
-        { text: 'OK' },
-      ]);
+      await joinTripById(trip);
+      Alert.alert(
+        '🎉 Ride Joined & Chat Unlocked!',
+        `You have successfully joined "${trip.title}". The private trip chat with your co-riders is now unlocked in the Chat tab.`,
+        [
+          {
+            text: 'Open Trip Chat 💬',
+            onPress: () =>
+              navigation.navigate('Chat', {
+                tripId: trip.id,
+                tripTitle: trip.title,
+                currentUser,
+              }),
+          },
+          { text: 'Later' },
+        ]
+      );
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Could not join trip.');
     }
@@ -99,8 +98,8 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header Title & Subtitle */}
+    <View style={[styles.container, { backgroundColor: colors.bgPrimary }]}>
+      {/* Header Area */}
       <View style={styles.headerArea}>
         <View>
           <Text style={styles.title}>Explore Trips</Text>
@@ -113,6 +112,14 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
           <Ionicons name="add" size={18} color="#082f49" />
           <Text style={styles.postBtnMiniText}>Host</Text>
         </TouchableOpacity>
+      </View>
+
+      {/* Privacy Notice Banner */}
+      <View style={styles.privacyBanner}>
+        <Ionicons name="lock-closed" size={14} color="#38bdf8" />
+        <Text style={styles.privacyBannerText}>
+          Co-rider details & chats remain private until you join a ride.
+        </Text>
       </View>
 
       {/* Search Input Bar */}
@@ -140,10 +147,7 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
             <TouchableOpacity
               key={filter.key}
               activeOpacity={0.8}
-              style={[
-                styles.filterChip,
-                isSelected && styles.filterChipActive,
-              ]}
+              style={[styles.filterChip, isSelected && styles.filterChipActive]}
               onPress={() => setSelectedType(filter.key)}
             >
               <Text
@@ -197,26 +201,22 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
             </View>
           }
           renderItem={({ item }) => {
-            const hasJoined = item.id ? joinedTripIds.includes(item.id) : false;
+            const hasJoined = item.id ? isJoined(item.id) : false;
 
             return (
-              <View style={styles.tripCard}>
-                {/* Trip Card Header */}
+              <View style={[styles.tripCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
+                {/* Trip Card Header (Privacy Protected) */}
                 <View style={styles.cardHeader}>
                   <View style={styles.creatorRow}>
                     <View style={styles.creatorAvatar}>
-                      <Text style={styles.creatorInitial}>
-                        {(item.creatorName || item.title || 'S').charAt(0).toUpperCase()}
-                      </Text>
+                      <Ionicons name="shield-checkmark" size={18} color="#38bdf8" />
                     </View>
                     <View>
                       <View style={styles.creatorNameRow}>
-                        <Text style={styles.creatorName}>
-                          {item.creatorName || 'Student Host'}
-                        </Text>
+                        <Text style={styles.creatorName}>Verified Student Host</Text>
                         <Ionicons name="checkmark-circle" size={14} color="#34d399" />
                       </View>
-                      <Text style={styles.postTime}>Verified Peer</Text>
+                      <Text style={styles.postTime}>MIT-WPU Campus Pool</Text>
                     </View>
                   </View>
 
@@ -251,13 +251,13 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
                   </View>
                   <View style={styles.routeLocations}>
                     <View style={styles.routeStop}>
-                      <Text style={styles.stopLabel}>FROM</Text>
+                      <Text style={styles.stopLabel}>PICKUP</Text>
                       <Text style={styles.stopText} numberOfLines={1}>
                         {item.source}
                       </Text>
                     </View>
                     <View style={styles.routeStop}>
-                      <Text style={styles.stopLabel}>TO</Text>
+                      <Text style={styles.stopLabel}>DROP</Text>
                       <Text style={styles.stopText} numberOfLines={1}>
                         {item.destination}
                       </Text>
@@ -265,7 +265,7 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
                   </View>
                 </View>
 
-                {/* Metadata Pills (Date, Time, Seats, Est Fare) */}
+                {/* Metadata Pills */}
                 <View style={styles.metaRow}>
                   <View style={styles.metaChip}>
                     <Ionicons name="calendar-outline" size={13} color="#38bdf8" />
@@ -280,7 +280,7 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
                   <View style={styles.metaChip}>
                     <Ionicons name="people-outline" size={13} color="#34d399" />
                     <Text style={styles.metaChipText}>
-                      {item.seatsNeeded || 2} seats left
+                      {item.seatsNeeded || 2} seats open
                     </Text>
                   </View>
                 </View>
@@ -290,33 +290,34 @@ export function BrowseTripsScreen({ currentUser }: BrowseTripsScreenProps) {
                   <View style={styles.fareInfo}>
                     <Text style={styles.fareEstLabel}>Est. Share</Text>
                     <Text style={styles.fareAmount}>
-                      ₹{item.estimatedFare || 150}
+                      ₹{item.estimatedFare || 180}
                       <Text style={styles.fareUnit}> / person</Text>
                     </Text>
                   </View>
 
                   <View style={styles.actionButtons}>
-                    <TouchableOpacity
-                      style={styles.chatBtn}
-                      onPress={() =>
-                        navigation.navigate('Chat', {
-                          tripId: String(item.id || '1'),
-                          currentUser,
-                        })
-                      }
-                    >
-                      <Ionicons name="chatbubble-outline" size={18} color="#38bdf8" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[styles.joinBtn, hasJoined && styles.joinedBtn]}
-                      onPress={() => handleJoin(item)}
-                      disabled={hasJoined}
-                    >
-                      <Text style={[styles.joinBtnText, hasJoined && styles.joinedBtnText]}>
-                        {hasJoined ? 'Joined ✓' : 'Join Pool →'}
-                      </Text>
-                    </TouchableOpacity>
+                    {hasJoined ? (
+                      <TouchableOpacity
+                        style={styles.chatUnlockedBtn}
+                        onPress={() =>
+                          navigation.navigate('Chat', {
+                            tripId: item.id,
+                            tripTitle: item.title,
+                            currentUser,
+                          })
+                        }
+                      >
+                        <Ionicons name="chatbubbles" size={16} color="#082f49" />
+                        <Text style={styles.chatUnlockedBtnText}>Open Chat 💬</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.joinBtn}
+                        onPress={() => handleJoin(item)}
+                      >
+                        <Text style={styles.joinBtnText}>Join Pool →</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </View>
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 10,
   },
   title: {
     color: '#ffffff',
@@ -370,6 +371,24 @@ const styles = StyleSheet.create({
     color: '#082f49',
     fontSize: 13,
     fontWeight: '800',
+  },
+  privacyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.15)',
+    marginBottom: 10,
+  },
+  privacyBannerText: {
+    color: '#7dd3fc',
+    fontSize: 11,
+    fontWeight: '600',
+    flex: 1,
   },
   searchBar: {
     flexDirection: 'row',
@@ -493,16 +512,11 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#1e293b',
+    backgroundColor: 'rgba(56, 189, 248, 0.12)',
     borderWidth: 1,
-    borderColor: '#38bdf8',
+    borderColor: 'rgba(56, 189, 248, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  creatorInitial: {
-    color: '#38bdf8',
-    fontSize: 15,
-    fontWeight: '800',
   },
   creatorNameRow: {
     flexDirection: 'row',
@@ -680,13 +694,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  chatBtn: {
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.25)',
-  },
   joinBtn: {
     backgroundColor: '#38bdf8',
     paddingVertical: 10,
@@ -698,19 +705,28 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 3,
   },
-  joinedBtn: {
-    backgroundColor: 'rgba(52, 211, 153, 0.15)',
-    borderWidth: 1,
-    borderColor: '#34d399',
-    shadowOpacity: 0,
-    elevation: 0,
-  },
   joinBtnText: {
     color: '#082f49',
     fontSize: 13,
     fontWeight: '800',
   },
-  joinedBtnText: {
-    color: '#34d399',
+  chatUnlockedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#34d399',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    shadowColor: '#34d399',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  chatUnlockedBtnText: {
+    color: '#064e3b',
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

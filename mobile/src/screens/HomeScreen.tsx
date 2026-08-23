@@ -6,10 +6,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5, Feather } from '@expo/vector-icons';
 import { UserProfile } from '../lib/api';
+import { useTheme } from '../lib/ThemeContext';
 
 const { width } = Dimensions.get('window');
 
@@ -19,6 +21,7 @@ interface HomeScreenProps {
 
 export function HomeScreen({ currentUser }: HomeScreenProps) {
   const navigation = useNavigation<any>();
+  const { colors, isDark } = useTheme();
 
   const quickActions = [
     {
@@ -115,9 +118,9 @@ export function HomeScreen({ currentUser }: HomeScreenProps) {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[styles.container, { backgroundColor: colors.bgPrimary }]} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
       {/* Hero Welcome Banner */}
-      <View style={styles.heroCard}>
+      <View style={[styles.heroCard, { backgroundColor: colors.cardBg, borderColor: colors.border }]}>
         <View style={styles.heroTopRow}>
           <View style={styles.heroTextCol}>
             <View style={styles.badgeRow}>
@@ -133,10 +136,10 @@ export function HomeScreen({ currentUser }: HomeScreenProps) {
               )}
             </View>
 
-            <Text style={styles.heroGreeting}>
+            <Text style={[styles.heroGreeting, { color: colors.textPrimary }]}>
               Hey, {currentUser?.displayName || 'Student'}! 👋
             </Text>
-            <Text style={styles.heroSubtitle}>
+            <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
               Share cabs, split expressway tolls & ride safe with verified peers.
             </Text>
           </View>
@@ -169,9 +172,38 @@ export function HomeScreen({ currentUser }: HomeScreenProps) {
 
       {/* Quick Action Grid */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <Text style={styles.sectionSubtitle}>Tap to jump in</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Quick Actions</Text>
+        <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>Tap to jump in</Text>
       </View>
+
+      {/* SOS Emergency Quick Alert Button if contact configured */}
+      {currentUser?.emergencyContact && (
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={[styles.sosBannerCard, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.12)' : '#fef2f2', borderColor: 'rgba(239, 68, 68, 0.35)' }]}
+          onPress={() => {
+            Alert.alert(
+              '🚨 Emergency SOS Triggered',
+              `Simulated SOS SMS with live GPS coordinates sent to ${currentUser.emergencyContact?.name} (${currentUser.emergencyContact?.phone}) and MIT Campus Security (020-25431795).`,
+              [{ text: 'Dismiss SOS', style: 'cancel' }]
+            );
+          }}
+        >
+          <View style={styles.sosBannerIconBox}>
+            <Ionicons name="warning" size={22} color="#ffffff" />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={styles.sosBannerTitle}>1-Tap Ride SOS Alert</Text>
+              <View style={styles.sosLiveDot} />
+            </View>
+            <Text style={[styles.sosBannerSubtitle, { color: colors.textSecondary }]}>
+              Alerts {currentUser.emergencyContact.name} ({currentUser.emergencyContact.relation}) & Campus Police
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#ef4444" />
+        </TouchableOpacity>
+      )}
 
       <View style={styles.gridContainer}>
         {quickActions.map((action) => (
@@ -200,7 +232,7 @@ export function HomeScreen({ currentUser }: HomeScreenProps) {
       <View style={styles.sectionHeader}>
         <View style={styles.sectionTitleRow}>
           <Ionicons name="flame" size={20} color="#f97316" />
-          <Text style={styles.sectionTitle}>Popular Campus Routes</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Popular Campus Routes</Text>
         </View>
         <TouchableOpacity onPress={() => navigation.navigate('Browse')}>
           <Text style={styles.seeAllText}>View all →</Text>
@@ -600,5 +632,37 @@ const styles = StyleSheet.create({
     color: '#94a3b8',
     fontSize: 11,
     lineHeight: 16,
+  },
+  sosBannerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1.5,
+    marginBottom: 12,
+  },
+  sosBannerIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#ef4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sosBannerTitle: {
+    color: '#ef4444',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  sosLiveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#ef4444',
+  },
+  sosBannerSubtitle: {
+    fontSize: 11,
+    lineHeight: 15,
   },
 });

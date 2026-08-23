@@ -8,6 +8,9 @@ spring:
     driver-class-name: org.postgresql.Driver
   flyway:
     enabled: true
+    baseline-on-migrate: true
+    repair-on-migrate: true
+    clean-disabled: true
 
 server:
   port: ${SERVER_PORT:8090}

@@ -1,62 +1,77 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, Platform, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, Platform } from 'react-native';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { UserProfile } from './src/lib/api';
-import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { BrowseTripsScreen } from './src/screens/BrowseTripsScreen';
 import { PostTripScreen } from './src/screens/PostTripScreen';
 import { ChatScreen } from './src/screens/ChatScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import { AuthScreen } from './src/screens/AuthScreen';
+import { TripsProvider } from './src/lib/TripsContext';
+import { ThemeProvider, useTheme } from './src/lib/ThemeContext';
+import { UserProfile } from './src/lib/api';
 
-const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 function MainTabs({ route }: any) {
-  const user = route.params?.user;
+  const { user, onLogout } = route.params || {};
+  const { colors } = useTheme();
 
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: styles.tabBar,
-        tabBarShowLabel: true,
-        tabBarActiveTintColor: '#38bdf8',
-        tabBarInactiveTintColor: '#64748b',
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            backgroundColor: colors.bgTabBar,
+            borderTopColor: colors.border,
+          },
+        ],
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: styles.tabBarLabel,
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName: any = 'home';
-
+        tabBarIcon: ({ focused }) => {
+          let iconName: any;
           if (route.name === 'Home') {
-            iconName = focused ? 'sparkles' : 'sparkles-outline';
+            iconName = focused ? 'home' : 'home-outline';
             return (
-              <View style={[styles.iconContainer, focused && styles.activeIconContainer]}>
-                <Ionicons name={iconName} size={22} color={focused ? '#38bdf8' : '#64748b'} />
+              <View style={[styles.iconContainer, focused && { backgroundColor: colors.accentLight }]}>
+                <Ionicons name={iconName} size={22} color={focused ? colors.accent : colors.textMuted} />
               </View>
             );
           } else if (route.name === 'Browse') {
             iconName = focused ? 'compass' : 'compass-outline';
             return (
-              <View style={[styles.iconContainer, focused && styles.activeIconContainer]}>
-                <Ionicons name={iconName} size={22} color={focused ? '#38bdf8' : '#64748b'} />
+              <View style={[styles.iconContainer, focused && { backgroundColor: colors.accentLight }]}>
+                <Ionicons name={iconName} size={22} color={focused ? colors.accent : colors.textMuted} />
               </View>
             );
           } else if (route.name === 'Post') {
             return (
-              <View style={styles.postButtonCircle}>
-                <Ionicons name="add" size={26} color="#082f49" />
+              <View style={[styles.postButtonCircle, { backgroundColor: colors.accent, borderColor: colors.bgPrimary }]}>
+                <Ionicons name="add" size={26} color="#ffffff" />
               </View>
             );
           } else if (route.name === 'Chat') {
             iconName = focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline';
             return (
-              <View style={[styles.iconContainer, focused && styles.activeIconContainer]}>
-                <Ionicons name={iconName} size={22} color={focused ? '#38bdf8' : '#64748b'} />
+              <View style={[styles.iconContainer, focused && { backgroundColor: colors.accentLight }]}>
+                <Ionicons name={iconName} size={22} color={focused ? colors.accent : colors.textMuted} />
+              </View>
+            );
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
+            return (
+              <View style={[styles.iconContainer, focused && { backgroundColor: colors.accentLight }]}>
+                <Ionicons name={iconName} size={22} color={focused ? colors.accent : colors.textMuted} />
               </View>
             );
           }
@@ -80,53 +95,57 @@ function MainTabs({ route }: any) {
       <Tab.Screen name="Chat">
         {(props) => <ChatScreen {...props} currentUser={user} />}
       </Tab.Screen>
+      <Tab.Screen name="Profile">
+        {(props) => <ProfileScreen {...props} currentUser={user} onLogout={onLogout} />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }
 
-export default function App() {
+function MainAppShell() {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const { colors, theme } = useTheme();
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-        <ExpoStatusBar style="light" />
-        <View style={styles.shell}>
-          {/* Sleek Glossy Header */}
-          <View style={styles.header}>
-            <View style={styles.headerTopRow}>
-              <View style={styles.brandRow}>
-                <View style={styles.logoBadge}>
-                  <MaterialCommunityIcons name="car-multiple" size={18} color="#082f49" />
-                </View>
-                <View>
-                  <Text style={styles.kicker}>SplitGo</Text>
-                  <Text style={styles.headerSub}>Campus Ride & Fare Share</Text>
-                </View>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.bgPrimary }]} edges={['top', 'left', 'right']}>
+      <ExpoStatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <View style={[styles.shell, { backgroundColor: colors.bgPrimary }]}>
+        {/* Sleek Header */}
+        <View style={[styles.header, { backgroundColor: colors.bgHeader, borderBottomColor: colors.border }]}>
+          <View style={styles.headerTopRow}>
+            <View style={styles.brandRow}>
+              <View style={[styles.logoBadge, { backgroundColor: colors.accent }]}>
+                <MaterialCommunityIcons name="car-multiple" size={18} color="#ffffff" />
               </View>
-
-              {user ? (
-                <View style={styles.userPill}>
-                  <View style={styles.onlineDot} />
-                  <Ionicons name="person-circle" size={16} color="#38bdf8" />
-                  <Text style={styles.userPillText}>{user.displayName}</Text>
-                  {user.isStudentVerified && (
-                    <View style={styles.verifiedIconBadge}>
-                      <Ionicons name="checkmark-circle" size={14} color="#34d399" />
-                    </View>
-                  )}
-                </View>
-              ) : (
-                <View style={styles.guestPill}>
-                  <Ionicons name="shield-checkmark-outline" size={13} color="#94a3b8" />
-                  <Text style={styles.guestPillText}>Student Portal</Text>
-                </View>
-              )}
+              <View>
+                <Text style={[styles.kicker, { color: colors.textPrimary }]}>SplitGo</Text>
+                <Text style={[styles.headerSub, { color: colors.accent }]}>Campus Ride & Fare Share</Text>
+              </View>
             </View>
-          </View>
 
-          {/* Body with Navigation Container */}
-          <View style={styles.bodyContainer}>
+            {user ? (
+              <View style={[styles.userPill, { backgroundColor: colors.badgeBg, borderColor: colors.border }]}>
+                <View style={styles.onlineDot} />
+                <Ionicons name="person-circle" size={16} color={colors.accent} />
+                <Text style={[styles.userPillText, { color: colors.textPrimary }]}>{user.displayName}</Text>
+                {user.isStudentVerified && (
+                  <View style={styles.verifiedIconBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color={colors.success} />
+                  </View>
+                )}
+              </View>
+            ) : (
+              <View style={[styles.guestPill, { backgroundColor: colors.pillBg, borderColor: colors.border }]}>
+                <Ionicons name="shield-checkmark-outline" size={13} color={colors.textMuted} />
+                <Text style={[styles.guestPillText, { color: colors.textMuted }]}>Student Portal</Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* Body Container */}
+        <View style={styles.bodyContainer}>
+          <TripsProvider>
             <NavigationContainer>
               <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
                 {!user ? (
@@ -135,20 +154,34 @@ export default function App() {
                       <AuthScreen
                         {...props}
                         currentUser={user}
-                        onLoginSuccess={setUser}
+                        onLoginSuccess={(u: UserProfile) => setUser(u)}
                         onLogout={() => setUser(null)}
                         onNavigateHome={() => {}}
                       />
                     )}
                   </Stack.Screen>
                 ) : (
-                  <Stack.Screen name="Main" component={MainTabs} initialParams={{ user }} />
+                  <Stack.Screen
+                    name="Main"
+                    component={MainTabs}
+                    initialParams={{ user, onLogout: () => setUser(null) }}
+                  />
                 )}
               </Stack.Navigator>
             </NavigationContainer>
-          </View>
+          </TripsProvider>
         </View>
-      </SafeAreaView>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <MainAppShell />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
@@ -156,19 +189,15 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#070b14',
   },
   shell: {
     flex: 1,
-    backgroundColor: '#070b14',
   },
   header: {
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
-    backgroundColor: 'rgba(11, 19, 43, 0.95)',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -184,23 +213,16 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#38bdf8',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#38bdf8',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 4,
+    elevation: 2,
   },
   kicker: {
-    color: '#ffffff',
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: -0.5,
   },
   headerSub: {
-    color: '#38bdf8',
     fontSize: 10,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -210,12 +232,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
     paddingVertical: 5,
     paddingHorizontal: 12,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.3)',
   },
   onlineDot: {
     width: 6,
@@ -224,7 +244,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#10b981',
   },
   userPillText: {
-    color: '#f8fafc',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -235,15 +254,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   guestPillText: {
-    color: '#94a3b8',
     fontSize: 11,
     fontWeight: '600',
   },
@@ -251,16 +267,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    backgroundColor: '#0a101d',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.07)',
     height: Platform.OS === 'ios' ? 86 : 68,
     paddingBottom: Platform.OS === 'ios' ? 24 : 8,
     paddingTop: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
     elevation: 8,
   },
   tabBarLabel: {
@@ -272,23 +282,14 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 12,
   },
-  activeIconContainer: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-  },
   postButtonCircle: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#38bdf8',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -10,
-    shadowColor: '#38bdf8',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
     elevation: 6,
     borderWidth: 3,
-    borderColor: '#070b14',
   },
 });

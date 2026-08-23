@@ -19,12 +19,25 @@ export interface VerifyOtpResponse {
   issuedAt?: string;
 }
 
+export interface EmergencyContact {
+  name: string;
+  phone: string;
+  relation: string;
+}
+
 export interface UserProfile {
   email: string;
   displayName: string;
   token: string;
   isStudentVerified: boolean;
   loggedInAt: string;
+  phone?: string;
+  collegeName?: string;
+  branchYear?: string;
+  gender?: 'male' | 'female' | 'other';
+  upiId?: string;
+  emergencyContact?: EmergencyContact;
+  uid?: string;
 }
 
 export interface Trip {
@@ -287,15 +300,33 @@ export async function getTripParticipants(tripId: number, baseUrl?: string): Pro
   return [];
 }
 
-export async function getFareSplit(tripId: number, baseUrl?: string): Promise<any> {
-  const targetUrl = `${baseUrl || appConfig.apiUrl}/trips/${tripId}/fares/split`;
+export async function fetchTripMessages(tripId: number, baseUrl?: string): Promise<any[]> {
+  const targetUrl = `${baseUrl || appConfig.apiUrl}/trips/${tripId}/messages`;
   try {
-    const res = await fetchWithTimeout(targetUrl, { method: 'GET' }, 4000);
+    const res = await fetchWithTimeout(targetUrl, { method: 'GET' }, 3000);
     if (res.ok) {
       return await res.json();
     }
   } catch (e) {
-    console.log('Fare split fetch error:', e);
+    // console.log('Messages fetch error:', e);
+  }
+  return [];
+}
+
+export async function sendTripMessage(tripId: number, senderName: string, messageText: string, baseUrl?: string): Promise<any> {
+  const targetUrl = `${baseUrl || appConfig.apiUrl}/trips/${tripId}/messages`;
+  try {
+    const res = await fetchWithTimeout(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senderName, messageText }),
+    }, 4000);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (e) {
+    console.log('Send message error:', e);
   }
   return null;
 }
+

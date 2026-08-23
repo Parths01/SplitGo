@@ -13,6 +13,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { createTrip, UserProfile } from '../lib/api';
+import { useTrips } from '../lib/TripsContext';
+import { useTheme } from '../lib/ThemeContext';
 
 interface PostTripScreenProps {
   currentUser?: UserProfile | null;
@@ -20,6 +22,8 @@ interface PostTripScreenProps {
 
 export function PostTripScreen({ currentUser }: PostTripScreenProps) {
   const navigation = useNavigation<any>();
+  const { addHostedTrip } = useTrips();
+  const { colors } = useTheme();
   const [title, setTitle] = useState('');
   const [source, setSource] = useState('');
   const [destination, setDestination] = useState('');
@@ -50,22 +54,26 @@ export function PostTripScreen({ currentUser }: PostTripScreenProps) {
 
     setSubmitting(true);
     try {
-      await createTrip(
-        {
-          title: title.trim(),
-          source: source.trim(),
-          destination: destination.trim(),
-          travelDate: travelDate.trim(),
-          travelTime: travelTime.trim(),
-          tripType,
-          seatsNeeded,
-          estimatedFare: perPersonSplit,
-          creatorName: currentUser?.displayName || 'Student',
-        },
-        1
-      );
+      const tripData = {
+        title: title.trim(),
+        source: source.trim(),
+        destination: destination.trim(),
+        travelDate: travelDate.trim(),
+        travelTime: travelTime.trim(),
+        tripType,
+        seatsNeeded,
+        estimatedFare: perPersonSplit,
+        creatorName: currentUser?.displayName || 'Student',
+      };
+      
+      const created = await createTrip(tripData, 1);
+      addHostedTrip({ ...tripData, id: created.id || Date.now() });
 
-      Alert.alert('🎉 Ride Published!', 'Your ride is now visible in the Browse feed for classmates to join.', [
+      Alert.alert('🎉 Ride Published & Chat Created!', 'Your ride is live and its private trip chat is ready in the Chat tab.', [
+        {
+          text: 'Open Trip Chat 💬',
+          onPress: () => navigation.navigate('Chat', { tripId: created.id || Date.now(), currentUser }),
+        },
         {
           text: 'View in Browse',
           onPress: () => navigation.navigate('Browse'),
@@ -80,7 +88,7 @@ export function PostTripScreen({ currentUser }: PostTripScreenProps) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.bgPrimary }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
