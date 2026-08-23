@@ -11,7 +11,7 @@ public class OtpServiceTest {
 
     @BeforeEach
     public void setup() {
-        otpService = new OtpService(10);
+        otpService = new OtpService(10L, false);
     }
 
     @Test
