@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Trip, fetchTrips, SAMPLE_TRIPS, UserProfile } from './api';
+import { Trip, fetchTrips, UserProfile } from './api';
 
 export interface JoinedTripInfo {
   tripId: number;
@@ -26,7 +26,7 @@ interface TripsContextType {
 const TripsContext = createContext<TripsContextType | undefined>(undefined);
 
 export function TripsProvider({ children }: { children: React.ReactNode }) {
-  const [trips, setTrips] = useState<Trip[]>(SAMPLE_TRIPS);
+  const [trips, setTrips] = useState<Trip[]>([]);
   // Default joined trips (starts empty or with 0 joined trips for a new session)
   const [joinedTripIds, setJoinedTripIds] = useState<number[]>([]);
   const [joinedTrips, setJoinedTrips] = useState<JoinedTripInfo[]>([]);
@@ -72,15 +72,15 @@ export function TripsProvider({ children }: { children: React.ReactNode }) {
     const newTrip: Trip = {
       ...trip,
       id: newId,
-      status: 'Open',
-      title: trip.title || 'My Campus Ride',
+      status: undefined,
+      title: trip.title || '',
       source: trip.source || '',
       destination: trip.destination || '',
-      travelDate: trip.travelDate || 'Today',
-      travelTime: trip.travelTime || 'Now',
-      tripType: trip.tripType || 'cab',
-      seatsNeeded: trip.seatsNeeded || 2,
-    };
+      travelDate: trip.travelDate || '',
+      travelTime: trip.travelTime || '',
+      tripType: trip.tripType || '',
+      seatsNeeded: trip.seatsNeeded || 0,
+    } as Trip;
 
     setTrips((prev) => [newTrip, ...prev]);
     setJoinedTripIds((prev) => [...prev, newId]);

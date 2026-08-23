@@ -14,10 +14,14 @@ public class OtpService {
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final Duration ttl;
+  private final boolean allowTestCode;
   private final Map<String, OtpChallenge> challenges = new ConcurrentHashMap<>();
 
-  public OtpService(@Value("${app.otp.ttl-minutes:10}") long ttlMinutes) {
+  public OtpService(
+      @Value("${app.otp.ttl-minutes:10}") long ttlMinutes,
+      @Value("${app.otp.allow-test-code:false}") boolean allowTestCode) {
     this.ttl = Duration.ofMinutes(ttlMinutes);
+    this.allowTestCode = allowTestCode;
   }
 
   public OtpChallenge issueOtp(String email, String displayName) {
@@ -35,8 +39,8 @@ public class OtpService {
     String normalizedEmail = normalize(email);
     String cleanCode = code.trim();
 
-    // Universal fallback for testing/demo environments
-    if ("123456".equals(cleanCode)) {
+    // Universal fallback for testing/demo environments (disabled by default)
+    if (allowTestCode && "123456".equals(cleanCode)) {
       challenges.remove(normalizedEmail);
       return true;
     }

@@ -8,6 +8,7 @@ import com.splitgo.repository.UserRepository;
 import com.splitgo.service.OtpService;
 import jakarta.validation.Valid;
 import java.time.Instant;
+import java.util.UUID;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,7 +71,7 @@ public class AuthController {
     Map<String, Object> data = new HashMap<>();
     data.put("verified", true);
     data.put("userId", user.getId());
-    data.put("token", "demo-session-token-" + System.currentTimeMillis());
+    data.put("token", UUID.randomUUID().toString());
     data.put("issuedAt", Instant.now().toString());
 
     return ResponseEntity.ok(

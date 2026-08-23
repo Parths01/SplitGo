@@ -58,131 +58,58 @@ CREATE TABLE IF NOT EXISTS trip_messages (
 );
 
 -- -----------------------------------------------------------------------------
--- Demo Seed Data
+-- No demo/sample data should be pre-seeded in production migrations.
+-- This migration creates schema only. All data must be provided by users
+-- via application APIs or explicit admin imports.
+-- -----------------------------------------------------------------------------
+-- -----------------------------------------------------------------------------
+-- Merged extra maintenance and configuration steps (V2..V5)
+-- NOTE: This file now includes the previous cleanup and configuration steps.
+-- If you maintain a live DB, review the DELETEs and consider running them
+-- only in non-production or during a controlled maintenance window.
 -- -----------------------------------------------------------------------------
 
--- 1. Demo Users
-INSERT INTO users (id, full_name, email, phone_number, created_at)
-VALUES 
-  (1, 'Parth', 'parth@mitwpu.edu.in', '+91 98765 43210', NOW() - INTERVAL '5 days'),
-  (2, 'Aarav Sharma', 'aarav.sharma@mitwpu.edu.in', '+91 98234 56789', NOW() - INTERVAL '4 days'),
-  (3, 'Sneha Patil', 'sneha.p@mitwpu.edu.in', '+91 97654 32109', NOW() - INTERVAL '3 days'),
-  (4, 'Rohan Joshi', 'rohan.joshi@puneuniv.edu.in', '+91 98901 23456', NOW() - INTERVAL '2 days'),
-  (5, 'Ananya Desai', 'ananya.d@coep.ac.in', '+91 99887 76655', NOW() - INTERVAL '1 days')
-ON CONFLICT (email) DO NOTHING;
+-- V2: Purge any existing demo/sample data and reset sequences to configured baselines.
+-- WARNING: This will DELETE rows from application tables. Intended for controlled environments.
+DELETE FROM trip_messages;
+DELETE FROM fare_data;
+DELETE FROM trip_participants;
+DELETE FROM trips;
+DELETE FROM users;
 
--- Fix sequence for users table
-SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1));
+-- Reset sequences so next generated IDs follow the baseline pattern
+SELECT setval(pg_get_serial_sequence('users', 'id'), 1000);
+SELECT setval(pg_get_serial_sequence('trips', 'id'), 2000);
+SELECT setval(pg_get_serial_sequence('trip_participants', 'id'), 3000);
+SELECT setval(pg_get_serial_sequence('fare_data', 'id'), 4000);
+SELECT setval(pg_get_serial_sequence('trip_messages', 'id'), 5000);
 
--- 2. Demo Trips
-INSERT INTO trips (id, title, description, currency_code, created_by, created_at, source, destination, travel_date, travel_time, trip_type, seats_needed, status)
-VALUES 
-  (
-    1, 
-    'Pune Airport (PNQ) Uber XL Split', 
-    'Catching flight to Delhi for Hackathon. Sharing Uber XL / Cab from MIT-WPU Kothrud. Plenty of luggage space!', 
-    'INR', 
-    1, 
-    NOW() - INTERVAL '1 day', 
-    'MIT-WPU Campus, Kothrud', 
-    'Pune International Airport (PNQ)', 
-    CURRENT_DATE + INTERVAL '1 day', 
-    '05:30:00', 
-    'cab', 
-    3, 
-    'Open'
-  ),
-  (
-    2, 
-    'Hinjawadi IT Park Morning Carpool', 
-    'Daily tech internship carpool from Kothrud depot to Hinjawadi Phase 1 / Tech Mahindra circle. AC Sedan.', 
-    'INR', 
-    2, 
-    NOW() - INTERVAL '2 days', 
-    'Kothrud Stand / Paud Road', 
-    'Hinjawadi Phase 1, IT Park', 
-    CURRENT_DATE + INTERVAL '1 day', 
-    '08:45:00', 
-    'car', 
-    2, 
-    'Open'
-  ),
-  (
-    3, 
-    'Lonavala Weekend Chill & Treks', 
-    'Weekend road trip in Ertiga SUV. Splitting expressway toll + petrol equally. 4 spots available.', 
-    'INR', 
-    3, 
-    NOW() - INTERVAL '12 hours', 
-    'Pune Station / Wakad', 
-    'Lonavala Bhushi Dam & Tiger Point', 
-    CURRENT_DATE + INTERVAL '3 days', 
-    '07:00:00', 
-    'suv', 
-    4, 
-    'Open'
-  ),
-  (
-    4, 
-    'Phoenix Marketcity Evening Auto Pool', 
-    'Going for shopping & cinema at Phoenix Viman Nagar. Looking for 2 students to share Ola Auto.', 
-    'INR', 
-    4, 
-    NOW() - INTERVAL '3 hours', 
-    'MIT-WPU Main Gate', 
-    'Phoenix Marketcity, Viman Nagar', 
-    CURRENT_DATE, 
-    '18:30:00', 
-    'auto', 
-    2, 
-    'Open'
-  ),
-  (
-    5, 
-    'Mumbai Dadar Express Ride Share', 
-    'Going home for long weekend to Mumbai. AC Cab via Expressway. Dropping at Dadar TT circle.', 
-    'INR', 
-    5, 
-    NOW() - INTERVAL '6 hours', 
-    'Bhumkar Chowk, Wakad', 
-    'Dadar TT Circle, Mumbai', 
-    CURRENT_DATE + INTERVAL '2 days', 
-    '06:30:00', 
-    'cab', 
-    3, 
-    'Open'
-  )
-ON CONFLICT (id) DO NOTHING;
+-- V3: Create application configuration table and seed default entries
+CREATE TABLE IF NOT EXISTS app_config (
+  config_key VARCHAR(255) PRIMARY KEY,
+  config_value TEXT
+);
 
--- Fix sequence for trips table
-SELECT setval(pg_get_serial_sequence('trips', 'id'), COALESCE((SELECT MAX(id) FROM trips), 1));
+INSERT INTO app_config (config_key, config_value) VALUES
+  ('default.currency', 'INR')
+ON CONFLICT (config_key) DO NOTHING;
 
--- 3. Demo Trip Participants
-INSERT INTO trip_participants (trip_id, user_id, participant_role, joined_at)
-VALUES 
-  (1, 1, 'creator', NOW() - INTERVAL '1 day'),
-  (1, 2, 'member', NOW() - INTERVAL '18 hours'),
-  (2, 2, 'creator', NOW() - INTERVAL '2 days'),
-  (2, 3, 'member', NOW() - INTERVAL '1 day'),
-  (3, 3, 'creator', NOW() - INTERVAL '12 hours'),
-  (3, 1, 'member', NOW() - INTERVAL '8 hours'),
-  (3, 4, 'member', NOW() - INTERVAL '5 hours'),
-  (4, 4, 'creator', NOW() - INTERVAL '3 hours'),
-  (5, 5, 'creator', NOW() - INTERVAL '6 hours')
-ON CONFLICT (trip_id, user_id) DO NOTHING;
+INSERT INTO app_config (config_key, config_value) VALUES
+  ('default.trip.status', 'Open')
+ON CONFLICT (config_key) DO NOTHING;
 
--- 4. Demo Fare Records
-INSERT INTO fare_data (trip_id, paid_by, amount, note, recorded_at)
-VALUES 
-  (1, 1, 850.00, 'Airport Cab Advance & Tolls', NOW() - INTERVAL '18 hours'),
-  (2, 2, 300.00, 'CNG Fuel for Hinjawadi commute', NOW() - INTERVAL '1 day'),
-  (3, 3, 2400.00, 'SUV Rental & Mumbai-Pune Expressway Toll', NOW() - INTERVAL '8 hours')
-ON CONFLICT DO NOTHING;
+-- V4: Add profile fields to users table
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS upi_id VARCHAR(128),
+  ADD COLUMN IF NOT EXISTS college_name VARCHAR(160),
+  ADD COLUMN IF NOT EXISTS emergency_contact VARCHAR(128),
+  ADD COLUMN IF NOT EXISTS is_student_verified BOOLEAN DEFAULT FALSE;
 
--- 5. Demo Trip Messages
-INSERT INTO trip_messages (trip_id, sender_name, message_text, sent_at)
-VALUES 
-  (1, 'Aarav Sharma', 'Hey everyone! I booked the Uber XL from MIT-WPU Kothrud gate for tomorrow morning.', NOW() - INTERVAL '30 mins'),
-  (1, 'Sneha Patil', 'Awesome! I will be at the gate by 5:25 AM sharp.', NOW() - INTERVAL '20 mins'),
-  (2, 'Rohan Joshi', 'Leaving Kothrud Depot at 8:45 AM sharp tomorrow. AC Sedan ready.', NOW() - INTERVAL '1 hour')
-ON CONFLICT DO NOTHING;
+-- V5: Add external auth UID column to users for mapping external providers
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS external_uid VARCHAR(128);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_external_uid ON users (external_uid);
+
+-- Important: Do not insert fake/demo rows here. Use the application endpoints or
+-- a dedicated, non-production-only seed script for testing with synthetic data.

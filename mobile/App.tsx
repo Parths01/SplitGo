@@ -96,7 +96,14 @@ function MainTabs({ route }: any) {
         {(props) => <ChatScreen {...props} currentUser={user} />}
       </Tab.Screen>
       <Tab.Screen name="Profile">
-        {(props) => <ProfileScreen {...props} currentUser={user} onLogout={onLogout} />}
+          {(props) => (
+            <ProfileScreen
+              {...props}
+              currentUser={user}
+              onLogout={onLogout}
+              onProfileUpdated={(patch) => handleProfileUpdate(patch as any)}
+            />
+          )}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -104,6 +111,10 @@ function MainTabs({ route }: any) {
 
 function MainAppShell() {
   const [user, setUser] = useState<UserProfile | null>(null);
+
+  const handleProfileUpdate = (patch: Partial<UserProfile>) => {
+    setUser((prev) => ({ ...(prev || {}), ...(patch || {}) }));
+  };
   const { colors, theme } = useTheme();
 
   return (
@@ -156,7 +167,7 @@ function MainAppShell() {
                         currentUser={user}
                         onLoginSuccess={(u: UserProfile) => setUser(u)}
                         onLogout={() => setUser(null)}
-                        onNavigateHome={() => {}}
+                        onNavigateHome={() => {} }
                       />
                     )}
                   </Stack.Screen>

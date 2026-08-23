@@ -23,7 +23,7 @@ public class Trip {
     private String description;
 
     @Column(nullable = false, length = 3)
-    private String currencyCode = "INR";
+    private String currencyCode;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "created_by", nullable = false)
@@ -31,7 +31,7 @@ public class Trip {
     private User createdBy;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
     private String source;
     private String destination;
@@ -41,5 +41,5 @@ public class Trip {
     private Integer seatsNeeded;
     
     @Column(length = 50)
-    private String status = "Open";
+    private String status;
 }

@@ -34,10 +34,10 @@ export function AuthScreen({ currentUser, onLoginSuccess, onLogout, onNavigateHo
   const [backendStatus, setBackendStatus] = useState<'online' | 'offline' | 'checking'>('checking');
 
   // Form Fields
-  const [email, setEmail] = useState<string>('parth@mitwpu.edu.in');
-  const [displayName, setDisplayName] = useState<string>('Parth');
-  const [phone, setPhone] = useState<string>('+91 9876543210');
-  const [collegeName, setCollegeName] = useState<string>('MIT World Peace University');
+  const [email, setEmail] = useState<string>('');
+  const [displayName, setDisplayName] = useState<string>('');
+  const [phone, setPhone] = useState<string>('');
+  const [collegeName, setCollegeName] = useState<string>('');
   const [isCollegeEmail, setIsCollegeEmail] = useState<boolean>(true);
 
   // SOS Emergency Contact
@@ -122,12 +122,14 @@ export function AuthScreen({ currentUser, onLoginSuccess, onLogout, onNavigateHo
     setLoading(true);
     let verifySuccess = false;
     let token = 'student-token-' + Date.now();
+    let serverUserId: number | undefined = undefined;
 
     if (backendStatus === 'online') {
       const res = await verifyOtpApi(email, cleanOtp, apiUrl);
       if (res.success && res.data?.verified) {
         verifySuccess = true;
         if (res.data.token) token = res.data.token;
+        if (res.data.userId) serverUserId = res.data.userId;
       } else {
         // Fallback check if matches generated or universal test code
         if ((generatedOtp && cleanOtp === generatedOtp.trim()) || cleanOtp === '123456') {
@@ -165,6 +167,7 @@ export function AuthScreen({ currentUser, onLoginSuccess, onLogout, onNavigateHo
         collegeName: collegeName.trim(),
         upiId: `${(displayName || 'student').toLowerCase().replace(/\s+/g, '')}@upi`,
         emergencyContact: emergencyContactObj,
+        userId: serverUserId,
       };
 
       setSuccessMsg('Signed in successfully!');

@@ -18,10 +18,23 @@ public class TripService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.splitgo.service.ConfigService configService;
+
     public Trip createTrip(Trip trip, Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         trip.setCreatedBy(user);
+        // set DB-driven defaults if not provided
+        if (trip.getCurrencyCode() == null) {
+            trip.setCurrencyCode(configService.get("default.currency", "INR"));
+        }
+        if (trip.getStatus() == null) {
+            trip.setStatus(configService.get("default.trip.status", "Open"));
+        }
+        if (trip.getCreatedAt() == null) {
+            trip.setCreatedAt(java.time.LocalDateTime.now());
+        }
         return tripRepository.save(trip);
     }
 

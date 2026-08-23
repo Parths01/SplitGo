@@ -10,18 +10,20 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { UserProfile } from '../lib/api';
+import { UserProfile, updateUserProfile } from '../lib/api';
 import { useTheme } from '../lib/ThemeContext';
 
 interface ProfileScreenProps {
   currentUser: UserProfile | null;
   onLogout: () => void;
+  onProfileUpdated?: (patch: Partial<UserProfile>) => void;
 }
 
 export default function ProfileScreen({ currentUser, onLogout }: ProfileScreenProps) {
   const { theme, colors, toggleTheme } = useTheme();
 
   const [upiId, setUpiId] = useState(currentUser?.upiId || 'parth@upi');
+  const [phone, setPhone] = useState(currentUser?.phone || '');
   const [isEditingUpi, setIsEditingUpi] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [safetyShareEnabled, setSafetyShareEnabled] = useState(true);
@@ -33,6 +35,24 @@ export default function ProfileScreen({ currentUser, onLogout }: ProfileScreenPr
     }
     setIsEditingUpi(false);
     Alert.alert('UPI Saved', `Updated payment ID to ${upiId}`);
+  };
+
+  const handleSaveProfile = async () => {
+    if (!currentUser || !currentUser.userId) {
+      Alert.alert('Not Connected', 'Cannot save profile while offline or unauthenticated.');
+      return;
+    }
+
+    const payload: any = { phoneNumber: phone, upiId };
+    const res = await updateUserProfile(currentUser.userId, payload);
+    if (res.success) {
+      Alert.alert('Profile Saved', 'Your profile has been updated on the server.');
+      if (typeof onProfileUpdated === 'function') {
+        onProfileUpdated({ phone, upiId });
+      }
+    } else {
+      Alert.alert('Save Failed', res.message || 'Unable to update profile.');
+    }
   };
 
   const handleLogoutPrompt = () => {
@@ -78,9 +98,20 @@ export default function ProfileScreen({ currentUser, onLogout }: ProfileScreenPr
           <Text style={[styles.profileEmailText, { color: colors.textSecondary }]}>
             {currentUser?.email || 'student@campus.edu'}
           </Text>
-          <Text style={[styles.collegeNameText, { color: colors.textMuted }]}>
-            {currentUser?.collegeName || 'MIT World Peace University'}
+          <Text style={[styles.collegeNameText, { color: colors.textMuted }]}> 
+            {currentUser?.collegeName || ''}
           </Text>
+          <View style={{ marginTop: 6 }}>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary, fontSize: 12 }]}>Phone</Text>
+            <TextInput
+              style={[styles.textInputSmall, { color: colors.textPrimary, borderColor: colors.border }]}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder='+91 98765 43210'
+              placeholderTextColor={colors.textMuted}
+              keyboardType='phone-pad'
+            />
+          </View>
         </View>
       </View>
 

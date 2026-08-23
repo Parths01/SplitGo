@@ -1,7 +1,6 @@
 export const appConfig = {
-  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.1.9:8090/api',
-  defaultEmulatorUrl: 'http://10.0.2.2:8090/api',
-  defaultLocalhostUrl: 'http://localhost:8090/api',
+  // API URL must be provided via environment configuration at build/runtime.
+  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
   firebase: {
     apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? '',
     authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',
@@ -13,4 +12,4 @@ export const appConfig = {
   },
 };
 
-export const hasFirebaseConfig = Object.values(appConfig.firebase).every(Boolean);
+export const hasFirebaseConfig = Object.values(appConfig.firebase).every(Boolean) && !!appConfig.apiUrl;

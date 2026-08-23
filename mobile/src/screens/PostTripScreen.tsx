@@ -52,7 +52,7 @@ export function PostTripScreen({ currentUser }: PostTripScreenProps) {
       return;
     }
 
-    setSubmitting(true);
+      setSubmitting(true);
     try {
       const tripData = {
         title: title.trim(),
@@ -65,8 +65,14 @@ export function PostTripScreen({ currentUser }: PostTripScreenProps) {
         estimatedFare: perPersonSplit,
         creatorName: currentUser?.displayName || 'Student',
       };
-      
-      const created = await createTrip(tripData, 1);
+      const userId = currentUser?.uid ? Number(currentUser.uid) : undefined;
+      if (!userId) {
+        Alert.alert('Login required', 'Please sign in before hosting a trip.');
+        setSubmitting(false);
+        return;
+      }
+
+      const created = await createTrip(tripData, userId);
       addHostedTrip({ ...tripData, id: created.id || Date.now() });
 
       Alert.alert('🎉 Ride Published & Chat Created!', 'Your ride is live and its private trip chat is ready in the Chat tab.', [
